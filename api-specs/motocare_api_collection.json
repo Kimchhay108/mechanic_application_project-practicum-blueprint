@@ -69,7 +69,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"vehicle_model_id\": \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n  \"license_plate\": \"1JJ-8888\",\n  \"current_odometer\": 12450\n}"
+          "raw": "{\n  \"vehicle_type\": \"scooter\",\n  \"vehicle_model_id\": \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\n  \"license_plate\": \"1JJ-8888\",\n  \"current_odometer\": 12450,\n  \"odometer_unit\": \"km\"\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/api/v1/vehicles",
@@ -328,6 +328,48 @@
               "    var jsonData = pm.response.json();",
               "    pm.expect(jsonData.data.id).to.be.a('string');",
               "    pm.expect(jsonData.data.name).to.include('រិទ្ធ');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "EP-09 List Garages",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/garages?lat=11.568&lng=104.890&radius_m=5000",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "garages"],
+          "query": [
+            { "key": "lat", "value": "11.568" },
+            { "key": "lng", "value": "104.890" },
+            { "key": "radius_m", "value": "5000" }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Garages array returned with geofence info', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.data).to.be.an('array');",
+              "    if (jsonData.data.length > 0) {",
+              "        pm.expect(jsonData.data[0].geofence).to.have.property('radius_meters');",
+              "    }",
               "});"
             ]
           }

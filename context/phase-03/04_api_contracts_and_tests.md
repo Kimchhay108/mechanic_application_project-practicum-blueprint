@@ -31,19 +31,22 @@
 | EP-05 | GET | /api/v1/vehicles/:vehicleId/reminders | Get all active component reminder rules and R/Y/G health | Yes | F-02, F-04 |
 | EP-06 | POST | /api/v1/vehicles/:vehicleId/services | Log completed service entry and reset component reminders | Yes | F-03, F-04 |
 | EP-07 | GET | /api/v1/vehicles/:vehicleId/services | Retrieve paginated service history logs for vehicle | Yes | F-03 |
-| EP-08 | POST | /api/v1/garages | Pin and register a local roadside mechanic or garage | Yes | F-05 |
+| EP-08 | POST | /api/v1/garages | Pin and register a local roadside mechanic or garage (with geofence) | Yes | F-05, F-06 |
+| EP-09 | GET | /api/v1/garages | Get list of pre-seeded and user-pinned garages with geofence coordinates | Yes | F-05, F-06 |
 
 ## 3. Endpoint Contract Cards
 
 ### EP-02 — POST /api/v1/vehicles
 
-Request body:
+Request body (`vehicle_model_id` and `current_odometer` are optional; if `vehicle_model_id` is omitted, default rules for `vehicle_type` are bound):
 
 ```json
 {
+  "vehicle_type": "scooter",
   "vehicle_model_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
   "license_plate": "1JJ-8888",
-  "current_odometer": 12450
+  "current_odometer": 12450,
+  "odometer_unit": "km"
 }
 ```
 
@@ -54,9 +57,11 @@ Success response (201 Created):
   "data": {
     "id": "e4a77b80-1a22-4cf4-90a6-5c58c148f980",
     "user_id": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+    "vehicle_type": "scooter",
     "vehicle_model_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
     "license_plate": "1JJ-8888",
     "current_odometer": 12450,
+    "odometer_unit": "km",
     "created_at": "2026-10-17T08:30:00.000Z",
     "updated_at": "2026-10-17T08:30:00.000Z",
     "bound_reminders_count": 3
@@ -66,10 +71,10 @@ Success response (201 Created):
 
 | Error | When it happens |
 |---|---|
-| 400 VALIDATION_ERROR | `vehicle_model_id` missing or not a valid UUID; `current_odometer` is negative. |
+| 400 VALIDATION_ERROR | `vehicle_type` missing or not in (`scooter`, `motorcycle`, `car`); `vehicle_model_id` (if provided) not a valid UUID; `current_odometer` (if provided) is negative. |
 | 401 UNAUTHORIZED | Missing or expired `Authorization: Bearer <token>` header. |
 | 403 FORBIDDEN | n/a |
-| 404 NOT_FOUND | `vehicle_model_id` does not exist in `vehicle_models` table. |
+| 404 NOT_FOUND | Provided `vehicle_model_id` does not exist in `vehicle_models` table. |
 
 ---
 
@@ -191,7 +196,7 @@ Success response (200 OK):
 
 ### EP-06 — POST /api/v1/vehicles/:vehicleId/services
 
-Request body:
+Request body (`odometer_km` is optional if the vehicle's odometer is broken or unknown; reminder resets by date):
 
 ```json
 {
@@ -316,6 +321,43 @@ Success response (201 Created):
 | 403 FORBIDDEN | n/a |
 | 404 NOT_FOUND | n/a |
 
+---
+
+### EP-09 — GET /api/v1/garages
+
+Request body: none *(optional query params: `?lat=11.568&lng=104.890&radius_m=5000`)*
+
+Success response (200 OK):
+
+```json
+{
+  "data": [
+    {
+      "id": "c3d4e5f6-7a8b-9c0d-1e2f-3a4b5c6d7e8f",
+      "name": "ជាង រិទ្ធ ជួសជុលម៉ូតូ (Mechanic Rith)",
+      "phone": "+85512888999",
+      "address": "Russian Federation Blvd, near RUPP Gate 1, Phnom Penh",
+      "latitude": 11.5682710,
+      "longitude": 104.8907320,
+      "is_verified": false,
+      "geofence": {
+        "id": "d4e5f6a7-8b9c-0d1e-2f3a-4b5c6d7e8f9a",
+        "radius_meters": 50,
+        "dwell_threshold_seconds": 900,
+        "is_active": true
+      }
+    }
+  ]
+}
+```
+
+| Error | When it happens |
+|---|---|
+| 400 VALIDATION_ERROR | `lat` or `lng` is out of range or `radius_m <= 0`. |
+| 401 UNAUTHORIZED | Missing or invalid Bearer token. |
+| 403 FORBIDDEN | n/a |
+| 404 NOT_FOUND | n/a |
+
 ## 4. Test Collection
 
 The API test collection is stored as runnable specification files inside `api-specs/`. Each request checks the HTTP status code and response payload structure.
@@ -330,3 +372,4 @@ The API test collection is stored as runnable specification files inside `api-sp
 | EP-06 | EP-06 Log Service Entry | status 201; `data.service_log_id` is UUID; `data.reset_reminders` is array |
 | EP-07 | EP-07 List Service Logs | status 200; `data` is array; `data[0].total_cost_cents` is integer |
 | EP-08 | EP-08 Pin Garage | status 201; `data.id` is UUID; `data.name` equals submitted name |
+| EP-09 | EP-09 List Garages | status 200; `data` is array; `data[0].geofence.radius_meters` exists |

@@ -521,24 +521,24 @@ def build_week3_doc(output_path):
         "  | id (PK)         |           | id (PK)            |           | id (PK)         |\n"
         "  | phone (UK)      |           | user_id (FK)       |           | vehicle_type    |\n"
         "  | full_name       |           | vehicle_model_id(FK|           | make, model     |\n"
-        "  | language_pref   |           | license_plate      |           | year_start, end |\n"
-        "  +--------+--------+           | current_odometer   |           +--------+--------+\n"
-        "           |                    +--------+-----------+                    | 1\n"
-        "           | 1                           | 1                              |\n"
-        "           |                             |                                | N\n"
-        "           | N                           | N                     +--------v--------+\n"
-        "  +--------v--------+           +--------v-----------+           | MODEL_COMPONENT |\n"
-        "  |     GARAGES     | 1       N |   REMINDER_RULES   | N       1 |     CONFIGS     |\n"
-        "  |-----------------|-----------|--------------------|-----------|-----------------|\n"
-        "  | id (PK)         |           | id (PK)            |           | id (PK)         |\n"
-        "  | user_id (FK)    |           | vehicle_id (FK)    |           | vehicle_model(FK|\n"
-        "  | name, phone     |           | component_id (FK)  |           | component_id(FK)|\n"
-        "  | lat, lng        |           | interval_km, days  |           | default_int_km  |\n"
-        "  | is_verified     |           | last_serviced_date |           | default_int_days|\n"
-        "  +--------+--------+           | next_due_km, date  |           | wear_multiplier |\n"
-        "           | 1                  | status (R/Y/G)     |           +--------+--------+\n"
-        "           |                    +--------------------+                    | N\n"
-        "           | N                                                            | 1\n"
+        "  | language_pref   |           | vehicle_type       |           +--------+--------+\n"
+        "  +--------+--------+           | current_odometer   |                    | 1\n"
+        "           |                    | odometer_unit      |                    |\n"
+        "           | 1                  +--------+-----------+                    | N\n"
+        "           |                             | 1                     +--------v--------+\n"
+        "           | N                           | N                     | MODEL_COMPONENT |\n"
+        "  +--------v--------+           +--------v-----------+           |     CONFIGS     |\n"
+        "  |     GARAGES     | 1       N |   REMINDER_RULES   | N       1 |-----------------|\n"
+        "  |-----------------|-----------|--------------------|-----------| id (PK)         |\n"
+        "  | id (PK)         |           | id (PK)            |           | vehicle_model(FK|\n"
+        "  | user_id (FK)    |           | vehicle_id (FK)    |           | component_id(FK)|\n"
+        "  | name, phone     |           | component_id (FK)  |           | default_int_km  |\n"
+        "  | lat, lng        |           | interval_km, days  |           | default_int_days|\n"
+        "  | is_verified     |           | last_serviced_date |           | wear_multiplier |\n"
+        "  +--------+--------+           | next_due_km, date  |           +--------+--------+\n"
+        "           | 1                  | status (R/Y/G)     |                    | N\n"
+        "           |                    +--------------------+                    | 1\n"
+        "           | N (geofences / service_logs)                                 |\n"
         "  +--------v--------+ 1       N +--------------------+ N       1 +--------v--------+\n"
         "  |  SERVICE_LOGS   |-----------| SERVICE_LOG_ITEMS  |-----------|   COMPONENTS    |\n"
         "  |-----------------|           |--------------------|           |-----------------|\n"
@@ -552,16 +552,17 @@ def build_week3_doc(output_path):
     )
     add_code_block(erd_ascii)
 
-    add_h2("4.2 The 10 Core Entities Overview")
+    add_h2("4.2 The 11 Core Entities Overview")
     entities_summary = [
-        ("users", "User accounts, authentication identity, and language preferences ('km' or 'en').", "1:N with vehicles, 1:N with user-pinned garages."),
+        ("users", "User accounts, authentication identity, and language preferences ('km' or 'en').", "1:N with vehicles, 1:N with user-pinned garages & geofences."),
         ("vehicle_models", "Model-agnostic vehicle definitions (e.g. Honda Scoopy, Honda Dream 125, Toyota Prius).", "1:N with vehicles, 1:N with model_component_configs."),
         ("components", "Standard maintenance parts catalog featuring authentic Khmer mechanic slang names.", "1:N with model_component_configs, 1:N with reminder_rules."),
         ("model_component_configs", "Dynamic interval configurations (km, days, wear multipliers) per model without code changes.", "Links vehicle_models to components (N:M bridge)."),
-        ("vehicles", "Physical assets registered by users, tracking active license plates and current odometers.", "Belongs to user and vehicle_model; has many service logs."),
+        ("vehicles", "Physical assets registered by users by model or vehicle_type, with optional odometer & unit (km/mi).", "Belongs to user and optional vehicle_model; has many service logs."),
         ("reminder_rules", "Per-vehicle active reminder instances tracking last serviced metrics and R/Y/G status.", "Governed by vehicle and component; evaluated by rules engine."),
-        ("garages", "Pre-seeded Google Places garages and user-pinned neighborhood roadside mechanic stalls.", "1:N with service_logs (tracks where service took place)."),
-        ("service_logs", "Immutable historical maintenance events containing odometer, date, total cost, and photos.", "Parent header for service visits; contains itemized lines."),
+        ("garages", "Pre-seeded Google Places garages and user-pinned neighborhood roadside mechanic stalls.", "1:N with service_logs and 1:N with geofences."),
+        ("geofences", "Circular fence boundaries (lat, lng, radius, dwell threshold) for 15-min At-Garage dwell alerts.", "Belongs to garage and optional user; tracks last_triggered_at."),
+        ("service_logs", "Immutable historical maintenance events containing optional odometer, date, total cost, and photos.", "Parent header for service visits; contains itemized lines."),
         ("service_log_items", "Itemized line items detailing specific parts replaced, individual costs, and fluid grades.", "Child lines of service_logs; references components."),
         ("odometer_histories", "Time-series log of verified odometer updates from manual inputs and service visits.", "Child audit log of vehicles for mileage burn-rate modeling.")
     ]
@@ -633,10 +634,8 @@ def build_week3_doc(output_path):
         ("Table 2: vehicle_models (Model Catalog & Classifications)", [
             ("id", "uuid", "PRIMARY KEY, DEFAULT gen_random_uuid()", "No", "Unique model identifier"),
             ("vehicle_type", "varchar(20)", "CHECK in ('scooter', 'motorcycle', 'car')", "No", "Vehicle category"),
-            ("make", "varchar(50)", "None", "No", "Manufacturer (e.g. Honda, Toyota)"),
+            ("make", "varchar(50)", "None", "No", "Manufacturer (e.g. Honda, Toyota, Generic)"),
             ("model", "varchar(50)", "None", "No", "Model name (e.g. Scoopy, Prius)"),
-            ("year_start", "integer", "CHECK (year_start >= 1990)", "No", "Production start year"),
-            ("year_end", "integer", "None", "Yes", "Production end year (null if active)"),
             ("created_at", "timestamptz", "DEFAULT now()", "No", "Creation timestamp"),
             ("updated_at", "timestamptz", "DEFAULT now()", "No", "Last update timestamp")
         ]),
@@ -663,9 +662,11 @@ def build_week3_doc(output_path):
         ("Table 5: vehicles (Registered Assets & Odometer Readings)", [
             ("id", "uuid", "PRIMARY KEY, DEFAULT gen_random_uuid()", "No", "Unique vehicle identifier"),
             ("user_id", "uuid", "FK -> users.id ON DELETE CASCADE", "No", "Owner user account"),
-            ("vehicle_model_id", "uuid", "FK -> vehicle_models.id ON DELETE RESTRICT", "No", "Associated model profile"),
+            ("vehicle_model_id", "uuid", "FK -> vehicle_models.id ON DELETE SET NULL", "Yes", "Model profile (null if selected by type only)"),
+            ("vehicle_type", "varchar(20)", "CHECK in ('scooter', 'motorcycle', 'car')", "No", "Selected vehicle type for fallback rules"),
             ("license_plate", "varchar(20)", "None", "Yes", "Cambodian plate (e.g. 1JJ-8888)"),
-            ("current_odometer", "integer", "DEFAULT 0, CHECK (current_odometer >= 0)", "No", "Latest verified odometer (km)"),
+            ("current_odometer", "integer", "CHECK (current_odometer IS NULL OR current_odometer >= 0)", "Yes", "Optional odometer (null if unknown/broken)"),
+            ("odometer_unit", "varchar(5)", "DEFAULT 'km', CHECK in ('km', 'mi')", "No", "Distance unit (km or miles)"),
             ("created_at", "timestamptz", "DEFAULT now()", "No", "Creation timestamp"),
             ("updated_at", "timestamptz", "DEFAULT now()", "No", "Last update timestamp")
         ]),
@@ -696,12 +697,25 @@ def build_week3_doc(output_path):
             ("created_at", "timestamptz", "DEFAULT now()", "No", "Creation timestamp"),
             ("updated_at", "timestamptz", "DEFAULT now()", "No", "Last update timestamp")
         ]),
-        ("Table 8: service_logs (Completed Maintenance Event Headers)", [
+        ("Table 8: geofences (Garage Fence Boundaries & Dwell Config)", [
+            ("id", "uuid", "PRIMARY KEY, DEFAULT gen_random_uuid()", "No", "Unique geofence identifier"),
+            ("user_id", "uuid", "FK -> users.id ON DELETE CASCADE", "Yes", "Owning user (null for pre-seeded)"),
+            ("garage_id", "uuid", "FK -> garages.id ON DELETE CASCADE", "No", "Monitored garage"),
+            ("latitude", "numeric(10,7)", "CHECK (latitude BETWEEN -90 AND 90)", "No", "Fence center latitude"),
+            ("longitude", "numeric(10,7)", "CHECK (longitude BETWEEN -180 AND 180)", "No", "Fence center longitude"),
+            ("radius_meters", "integer", "DEFAULT 50, CHECK (radius_meters > 0)", "No", "Circular trigger radius (meters)"),
+            ("dwell_threshold_seconds", "integer", "DEFAULT 900, CHECK (dwell_threshold_seconds >= 60)", "No", "Dwell time (900s = 15 min)"),
+            ("is_active", "boolean", "DEFAULT true", "No", "Monitoring active flag"),
+            ("last_triggered_at", "timestamptz", "None", "Yes", "Last notification timestamp"),
+            ("created_at", "timestamptz", "DEFAULT now()", "No", "Creation timestamp"),
+            ("updated_at", "timestamptz", "DEFAULT now()", "No", "Last update timestamp")
+        ]),
+        ("Table 9: service_logs (Completed Maintenance Event Headers)", [
             ("id", "uuid", "PRIMARY KEY, DEFAULT gen_random_uuid()", "No", "Unique log identifier"),
             ("vehicle_id", "uuid", "FK -> vehicles.id ON DELETE CASCADE", "No", "Serviced vehicle"),
             ("garage_id", "uuid", "FK -> garages.id ON DELETE SET NULL", "Yes", "Garage location"),
             ("service_date", "date", "DEFAULT CURRENT_DATE", "No", "Service execution date"),
-            ("odometer_km", "integer", "CHECK (odometer_km >= 0)", "No", "Odometer during service"),
+            ("odometer_km", "integer", "CHECK (odometer_km IS NULL OR odometer_km >= 0)", "Yes", "Optional odometer during service"),
             ("total_cost_cents", "integer", "DEFAULT 0, CHECK (total_cost_cents >= 0)", "No", "Total cost in cents ($5.00 = 500)"),
             ("currency", "varchar(3)", "DEFAULT 'USD', CHECK in ('USD', 'KHR')", "No", "Payment currency"),
             ("notes", "text", "None", "Yes", "Mechanic remarks or oil brand"),
@@ -866,7 +880,8 @@ def build_week3_doc(output_path):
         ("EP-05", "GET", "/api/v1/vehicles/:id/reminders", "Get active component reminders & R/Y/G status", "Yes", "status 200; contains name_km & status"),
         ("EP-06", "POST", "/api/v1/vehicles/:id/services", "Log service event & reset reminder counters", "Yes", "status 201; reset_reminders array returned"),
         ("EP-07", "GET", "/api/v1/vehicles/:id/services", "Retrieve paginated historical service logs", "Yes", "status 200; total_cost_cents is integer"),
-        ("EP-08", "POST", "/api/v1/garages", "Pin & register neighborhood roadside mechanic", "Yes", "status 201; garage created with valid UUID")
+        ("EP-08", "POST", "/api/v1/garages", "Pin & register neighborhood roadside mechanic", "Yes", "status 201; garage created with valid UUID"),
+        ("EP-09", "GET", "/api/v1/garages", "List pre-seeded & pinned garages with geofences", "Yes", "status 200; geofence.radius_meters exists")
     ]
 
     api_tbl = doc.add_table(rows=len(api_endpoints) + 1, cols=6)

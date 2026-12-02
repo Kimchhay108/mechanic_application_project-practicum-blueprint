@@ -75,7 +75,7 @@ def create_erd_svg():
   <g transform="translate(50, 45)">
     <rect x="-10" y="-20" width="600" height="65" rx="8" fill="#FFFFFF" stroke="#E2E8F0" opacity="0.9" />
     <text class="title" x="10" y="12">MotoCare Cambodia — Database ERD</text>
-    <text class="subtitle" x="10" y="34">Relational PostgreSQL 16 Data Model | 10 Entities | Dynamic Model-Agnostic Engine</text>
+    <text class="subtitle" x="10" y="34">Relational PostgreSQL 16 Data Model | 11 Entities | Dynamic Model-Agnostic Engine</text>
   </g>
 
   <!-- Legend Block -->
@@ -149,11 +149,12 @@ def create_erd_svg():
     vehicles_cols = [
         ("id", "uuid", "PK"),
         ("user_id", "uuid", "FK"),
-        ("vehicle_model_id", "uuid", "FK"),
+        ("vehicle_model_id (nullable)", "uuid", "FK"),
+        ("vehicle_type", "varchar(20)", ""),
         ("license_plate", "varchar(20)", ""),
-        ("current_odometer", "integer", ""),
-        ("created_at", "timestamptz", ""),
-        ("updated_at", "timestamptz", "")
+        ("current_odometer (nullable)", "integer", ""),
+        ("odometer_unit (km/mi)", "varchar(5)", ""),
+        ("created_at", "timestamptz", "")
     ]
 
     # 3. vehicle_models (x=730, y=140)
@@ -162,9 +163,8 @@ def create_erd_svg():
         ("vehicle_type", "varchar(20)", ""),
         ("make", "varchar(50)", ""),
         ("model", "varchar(50)", ""),
-        ("year_start", "integer", ""),
-        ("year_end", "integer", ""),
-        ("created_at", "timestamptz", "")
+        ("created_at", "timestamptz", ""),
+        ("updated_at", "timestamptz", "")
     ]
 
     # 4. model_component_configs (x=1080, y=140)
@@ -239,13 +239,26 @@ def create_erd_svg():
         ("notes", "text", "")
     ]
 
-    # 10. odometer_histories (x=380, y=780)
+    # 10. odometer_histories (x=380, y=800)
     odometer_cols = [
         ("id", "uuid", "PK"),
         ("vehicle_id", "uuid", "FK"),
         ("odometer_km", "integer", ""),
         ("recorded_at", "timestamptz", ""),
         ("source (manual/log/dwell)", "varchar(20)", "")
+    ]
+
+    # 11. geofences (x=50, y=760)
+    geofence_cols = [
+        ("id", "uuid", "PK"),
+        ("user_id (nullable)", "uuid", "FK"),
+        ("garage_id", "uuid", "FK"),
+        ("latitude", "numeric(10,7)", ""),
+        ("longitude", "numeric(10,7)", ""),
+        ("radius_meters (50m)", "integer", ""),
+        ("dwell_threshold_sec (900s)", "integer", ""),
+        ("is_active", "boolean", ""),
+        ("last_triggered_at", "timestamptz", "")
     ]
 
     # Render All Tables
@@ -260,8 +273,9 @@ def create_erd_svg():
     t8, h8 = render_table(730, 480, 290, "service_logs", servicelog_cols, "headerGradLog")
     t9, h9 = render_table(1080, 480, 290, "service_log_items", logitems_cols, "headerGradLog")
     t10, h10 = render_table(380, 800, 290, "odometer_histories", odometer_cols, "headerGrad")
+    t11, h11 = render_table(50, 760, 270, "geofences", geofence_cols, "headerGradRule")
 
-    svg += t1 + t2 + t3 + t4 + t5 + t6 + t7 + t8 + t9 + t10
+    svg += t1 + t2 + t3 + t4 + t5 + t6 + t7 + t8 + t9 + t10 + t11
 
     # Connector Lines
     connectors = """
@@ -302,6 +316,9 @@ def create_erd_svg():
 
     <!-- vehicles (1) to odometer_histories (N) -->
     <path d="M430,730 L430,800" marker-start="url(#one)" marker-end="url(#crow)" />
+
+    <!-- garages (1) to geofences (N) -->
+    <path d="M180,680 L180,760" marker-start="url(#one)" marker-end="url(#crow)" />
   </g>
 """
 
@@ -437,7 +454,7 @@ def create_architecture_svg():
   <text x="1120" y="255" font-size="11" fill="#78350F">• model_component_configs</text>
   <text x="1120" y="275" font-size="11" fill="#78350F">• vehicles</text>
   <text x="1120" y="295" font-size="11" fill="#78350F">• reminder_rules</text>
-  <text x="1120" y="315" font-size="11" fill="#78350F">• garages</text>
+  <text x="1120" y="315" font-size="11" fill="#78350F">• garages &amp; geofences</text>
   <text x="1120" y="335" font-size="11" fill="#78350F">• service_logs</text>
   <text x="1120" y="355" font-size="11" fill="#78350F">• service_log_items</text>
   <text x="1120" y="375" font-size="11" fill="#78350F">• odometer_histories</text>
@@ -574,7 +591,7 @@ def create_state_machine_svg():
 
 def create_api_contracts_svg():
     width = 1450
-    height = 940
+    height = 1110
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
   <defs>
@@ -668,9 +685,9 @@ def create_api_contracts_svg():
          "status == 200 && response.status == 'ok'"),
 
         (40, 315, 670, 160, "EP-02", "POST", "/api/v1/vehicles", True,
-         "Registers user vehicle profile and auto-binds model-component maintenance rules.",
-         "{\"vehicle_model_id\": UUID, \"license_plate\": \"1JJ-8888\", \"current_odometer\": 12450}",
-         "201 Created -> data: {\"id\": UUID, \"bound_reminders_count\": 3}",
+         "Registers vehicle by vehicle_type (model_id &amp; odometer optional) and binds rules.",
+         "{\"vehicle_type\": \"scooter\", \"vehicle_model_id\": UUID|null, \"current_odometer\": 12450|null}",
+         "201 Created -> data: {\"id\": UUID, \"vehicle_type\": \"scooter\", \"bound_reminders_count\": 3}",
          "status == 201 && data.id != null && bound_reminders_count >= 1"),
 
         (40, 490, 670, 160, "EP-03", "GET", "/api/v1/vehicles", True,
@@ -682,7 +699,13 @@ def create_api_contracts_svg():
          "Updates current odometer mileage and dynamically re-evaluates all reminder rules.",
          "{\"odometer_km\": 13500, \"source\": \"manual\"}",
          "200 OK -> data: { vehicle_id, current_odometer: 13500, updated_reminders: [...] }",
-         "status == 200 && data.current_odometer == 13500")
+         "status == 200 && data.current_odometer == 13500"),
+
+        (40, 840, 670, 160, "EP-09", "GET", "/api/v1/garages", True,
+         "Retrieves list of pre-seeded &amp; user-pinned garages with active geofence config.",
+         "None (Optional query: ?lat=11.568&amp;lng=104.890&amp;radius_m=5000)",
+         "200 OK -> data: [ { id, name, latitude, longitude, geofence: { radius_meters: 50 } } ]",
+         "status == 200 && Array.isArray(data) && data[0].geofence.radius_meters exists")
     ]
 
     c2_cards = [
@@ -716,13 +739,13 @@ def create_api_contracts_svg():
         svg += render_api_card(x, y, w, h, ep_id, method, route, auth_req, desc, req_info, res_info, assert_info)
 
     svg += f"""
-  <g transform="translate(40, 845)">
+  <g transform="translate(40, 1020)">
     <rect width="1370" height="65" rx="8" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#cardShadow)" />
     <text x="20" y="26" font-size="12" font-weight="700" fill="#0F172A">AUTOMATED API TEST COLLECTION VERIFICATION</text>
-    <text x="20" y="46" font-size="11" fill="#475569">Collection File: <tspan font-family="'Consolas', monospace" font-weight="700" fill="#2563EB">api-specs/motocare_api_collection.json</tspan> | 8 Endpoints covered with status &amp; JSON schema assertions.</text>
+    <text x="20" y="46" font-size="11" fill="#475569">Collection File: <tspan font-family="'Consolas', monospace" font-weight="700" fill="#2563EB">api-specs/motocare_api_collection.json</tspan> | 9 Endpoints covered with status &amp; JSON schema assertions.</text>
     
     <rect x="1170" y="16" width="180" height="32" rx="6" fill="#ECFDF5" stroke="#10B981" />
-    <text x="1260" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#065F46">✓ 8 / 8 Contracts Specified</text>
+    <text x="1260" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#065F46">✓ 9 / 9 Contracts Specified</text>
   </g>
 </svg>"""
     return svg

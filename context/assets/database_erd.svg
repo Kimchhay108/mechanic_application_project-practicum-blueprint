@@ -61,7 +61,7 @@
   <g transform="translate(50, 45)">
     <rect x="-10" y="-20" width="600" height="65" rx="8" fill="#FFFFFF" stroke="#E2E8F0" opacity="0.9" />
     <text class="title" x="10" y="12">MotoCare Cambodia — Database ERD</text>
-    <text class="subtitle" x="10" y="34">Relational PostgreSQL 16 Data Model | 10 Entities | Dynamic Model-Agnostic Engine</text>
+    <text class="subtitle" x="10" y="34">Relational PostgreSQL 16 Data Model | 11 Entities | Dynamic Model-Agnostic Engine</text>
   </g>
 
   <!-- Legend Block -->
@@ -122,7 +122,7 @@
 
   <g transform="translate(380, 140)" filter="url(#shadow)">
     <!-- Table Shell -->
-    <rect width="290" height="214" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+    <rect width="290" height="238" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
     <!-- Table Header -->
     <path d="M0,8 Q0,0 8,0 L282,0 Q290,0 290,8 L290,36 L0,36 Z" fill="url(#headerGrad)" />
     <text class="tbl-title" x="14" y="23">vehicles</text>
@@ -138,34 +138,39 @@
     <text class="col-type" x="276" y="78" text-anchor="end">uuid</text>
 
     <line x1="0" y1="108" x2="290" y2="108" stroke="#F1F5F9" stroke-width="1" />
-    <text class="col-name-pk" x="14" y="102">vehicle_model_id</text>
+    <text class="col-name-pk" x="14" y="102">vehicle_model_id (nullable)</text>
     <rect x="212" y="90" width="24" height="15" rx="3" class="badge-fk"/><text x="216" y="101" class="badge-fk-txt">FK</text>
     <text class="col-type" x="276" y="102" text-anchor="end">uuid</text>
 
     <line x1="0" y1="132" x2="290" y2="132" stroke="#F1F5F9" stroke-width="1" />
-    <text class="col-name" x="14" y="126">license_plate</text>
+    <text class="col-name" x="14" y="126">vehicle_type</text>
     
     <text class="col-type" x="276" y="126" text-anchor="end">varchar(20)</text>
 
     <line x1="0" y1="156" x2="290" y2="156" stroke="#F1F5F9" stroke-width="1" />
-    <text class="col-name" x="14" y="150">current_odometer</text>
+    <text class="col-name" x="14" y="150">license_plate</text>
     
-    <text class="col-type" x="276" y="150" text-anchor="end">integer</text>
+    <text class="col-type" x="276" y="150" text-anchor="end">varchar(20)</text>
 
     <line x1="0" y1="180" x2="290" y2="180" stroke="#F1F5F9" stroke-width="1" />
-    <text class="col-name" x="14" y="174">created_at</text>
+    <text class="col-name" x="14" y="174">current_odometer (nullable)</text>
     
-    <text class="col-type" x="276" y="174" text-anchor="end">timestamptz</text>
+    <text class="col-type" x="276" y="174" text-anchor="end">integer</text>
 
     <line x1="0" y1="204" x2="290" y2="204" stroke="#F1F5F9" stroke-width="1" />
-    <text class="col-name" x="14" y="198">updated_at</text>
+    <text class="col-name" x="14" y="198">odometer_unit (km/mi)</text>
     
-    <text class="col-type" x="276" y="198" text-anchor="end">timestamptz</text>
+    <text class="col-type" x="276" y="198" text-anchor="end">varchar(5)</text>
+
+    <line x1="0" y1="228" x2="290" y2="228" stroke="#F1F5F9" stroke-width="1" />
+    <text class="col-name" x="14" y="222">created_at</text>
+    
+    <text class="col-type" x="276" y="222" text-anchor="end">timestamptz</text>
   </g>
 
   <g transform="translate(730, 140)" filter="url(#shadow)">
     <!-- Table Shell -->
-    <rect width="290" height="214" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+    <rect width="290" height="190" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
     <!-- Table Header -->
     <path d="M0,8 Q0,0 8,0 L282,0 Q290,0 290,8 L290,36 L0,36 Z" fill="url(#headerGradModel)" />
     <text class="tbl-title" x="14" y="23">vehicle_models</text>
@@ -191,19 +196,14 @@
     <text class="col-type" x="276" y="126" text-anchor="end">varchar(50)</text>
 
     <line x1="0" y1="156" x2="290" y2="156" stroke="#F1F5F9" stroke-width="1" />
-    <text class="col-name" x="14" y="150">year_start</text>
+    <text class="col-name" x="14" y="150">created_at</text>
     
-    <text class="col-type" x="276" y="150" text-anchor="end">integer</text>
+    <text class="col-type" x="276" y="150" text-anchor="end">timestamptz</text>
 
     <line x1="0" y1="180" x2="290" y2="180" stroke="#F1F5F9" stroke-width="1" />
-    <text class="col-name" x="14" y="174">year_end</text>
+    <text class="col-name" x="14" y="174">updated_at</text>
     
-    <text class="col-type" x="276" y="174" text-anchor="end">integer</text>
-
-    <line x1="0" y1="204" x2="290" y2="204" stroke="#F1F5F9" stroke-width="1" />
-    <text class="col-name" x="14" y="198">created_at</text>
-    
-    <text class="col-type" x="276" y="198" text-anchor="end">timestamptz</text>
+    <text class="col-type" x="276" y="174" text-anchor="end">timestamptz</text>
   </g>
 
   <g transform="translate(1080, 140)" filter="url(#shadow)">
@@ -522,6 +522,59 @@
     <text class="col-type" x="276" y="150" text-anchor="end">varchar(20)</text>
   </g>
 
+  <g transform="translate(50, 760)" filter="url(#shadow)">
+    <!-- Table Shell -->
+    <rect width="270" height="262" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+    <!-- Table Header -->
+    <path d="M0,8 Q0,0 8,0 L262,0 Q270,0 270,8 L270,36 L0,36 Z" fill="url(#headerGradRule)" />
+    <text class="tbl-title" x="14" y="23">geofences</text>
+
+    <line x1="0" y1="60" x2="270" y2="60" stroke="#F1F5F9" stroke-width="1" />
+    <text class="col-name-pk" x="14" y="54">id</text>
+    <rect x="192" y="42" width="24" height="15" rx="3" class="badge-pk"/><text x="196" y="53" class="badge-pk-txt">PK</text>
+    <text class="col-type" x="256" y="54" text-anchor="end">uuid</text>
+
+    <line x1="0" y1="84" x2="270" y2="84" stroke="#F1F5F9" stroke-width="1" />
+    <text class="col-name-pk" x="14" y="78">user_id (nullable)</text>
+    <rect x="192" y="66" width="24" height="15" rx="3" class="badge-fk"/><text x="196" y="77" class="badge-fk-txt">FK</text>
+    <text class="col-type" x="256" y="78" text-anchor="end">uuid</text>
+
+    <line x1="0" y1="108" x2="270" y2="108" stroke="#F1F5F9" stroke-width="1" />
+    <text class="col-name-pk" x="14" y="102">garage_id</text>
+    <rect x="192" y="90" width="24" height="15" rx="3" class="badge-fk"/><text x="196" y="101" class="badge-fk-txt">FK</text>
+    <text class="col-type" x="256" y="102" text-anchor="end">uuid</text>
+
+    <line x1="0" y1="132" x2="270" y2="132" stroke="#F1F5F9" stroke-width="1" />
+    <text class="col-name" x="14" y="126">latitude</text>
+    
+    <text class="col-type" x="256" y="126" text-anchor="end">numeric(10,7)</text>
+
+    <line x1="0" y1="156" x2="270" y2="156" stroke="#F1F5F9" stroke-width="1" />
+    <text class="col-name" x="14" y="150">longitude</text>
+    
+    <text class="col-type" x="256" y="150" text-anchor="end">numeric(10,7)</text>
+
+    <line x1="0" y1="180" x2="270" y2="180" stroke="#F1F5F9" stroke-width="1" />
+    <text class="col-name" x="14" y="174">radius_meters (50m)</text>
+    
+    <text class="col-type" x="256" y="174" text-anchor="end">integer</text>
+
+    <line x1="0" y1="204" x2="270" y2="204" stroke="#F1F5F9" stroke-width="1" />
+    <text class="col-name" x="14" y="198">dwell_threshold_sec (900s)</text>
+    
+    <text class="col-type" x="256" y="198" text-anchor="end">integer</text>
+
+    <line x1="0" y1="228" x2="270" y2="228" stroke="#F1F5F9" stroke-width="1" />
+    <text class="col-name" x="14" y="222">is_active</text>
+    
+    <text class="col-type" x="256" y="222" text-anchor="end">boolean</text>
+
+    <line x1="0" y1="252" x2="270" y2="252" stroke="#F1F5F9" stroke-width="1" />
+    <text class="col-name" x="14" y="246">last_triggered_at</text>
+    
+    <text class="col-type" x="256" y="246" text-anchor="end">timestamptz</text>
+  </g>
+
   <!-- Relational Connectors -->
   <g class="wire">
     <!-- users (1) to vehicles (N) -->
@@ -559,5 +612,8 @@
 
     <!-- vehicles (1) to odometer_histories (N) -->
     <path d="M430,730 L430,800" marker-start="url(#one)" marker-end="url(#crow)" />
+
+    <!-- garages (1) to geofences (N) -->
+    <path d="M180,680 L180,760" marker-start="url(#one)" marker-end="url(#crow)" />
   </g>
 </svg>

@@ -28,8 +28,8 @@
 ```gherkin
 Scenario: Happy path
   Given Davy is on the "Add Vehicle" screen
-  When she selects vehicle type "Motorcycle/Scooter", make "Honda", model "Scoopy", and year "2021"
-  And she enters current odometer reading "12450" km
+  When she selects vehicle type "scooter", make "Honda", and model "Scoopy" (or selects only vehicle type "scooter" if model is unknown)
+  And she optionally enters current odometer reading "12450" km (or leaves it blank if unknown/broken)
   And she taps "Save Vehicle"
   Then the system creates the vehicle profile
   And the system binds default model-component configs for Engine Oil (1,500 km / 90 days), Drive Belt (12,000 km / 365 days), and Spark Plug (8,000 km / 365 days)
@@ -37,9 +37,9 @@ Scenario: Happy path
 
 Scenario: Failure or edge case
   Given Davy is entering her vehicle details
-  When she inputs an odometer reading of "-50" or leaves the field blank
+  When she inputs a negative odometer reading of "-50" or does not select a vehicle type
   And she taps "Save Vehicle"
-  Then the system highlights the odometer input with an error "Please enter a valid positive odometer reading"
+  Then the system highlights the invalid field with an error "Please select a vehicle type and enter a valid positive odometer reading (or leave blank)"
   And no vehicle profile or component configs are saved
 ```
 
@@ -56,18 +56,18 @@ Scenario: Happy path
   Given Davy opens the app at the roadside shop
   When she taps the quick-action button "+ កត់ត្រាការជួសជុល (Log Service)"
   And she selects the preset tag "ប្រេងម៉ាស៊ីន (Engine Oil)"
-  And she confirms current odometer "13500" km and enters cost "5.00" USD
+  And she optionally inputs current odometer "13500" km (or leaves it blank for time-based tracking) and enters cost "5.00" USD
   And she taps "រក្សាទុក (Save Record)"
   Then the system creates an immutable Service Log entry
   And the system resets the Engine Oil reminder counter to 0 km and 0 elapsed days
-  And the dashboard displays the Engine Oil card in Green state: "1,500 km remaining"
+  And the dashboard displays the Engine Oil card in Green state: "1,500 km / 90 days remaining"
 
 Scenario: Failure or edge case
   Given Davy is entering a new service log
   When she enters an odometer reading of "11000" km, which is lower than the last recorded reading of "12450" km
   And she attempts to save the record
   Then the system displays an alert modal: "Odometer cannot be less than previous record (12,450 km)"
-  And the log is blocked until a valid higher reading is entered
+  And the log is blocked until a valid higher reading is entered or the field is cleared
 ```
 
 ---

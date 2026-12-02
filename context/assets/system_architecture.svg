@@ -122,7 +122,7 @@
   <text x="1120" y="255" font-size="11" fill="#78350F">• model_component_configs</text>
   <text x="1120" y="275" font-size="11" fill="#78350F">• vehicles</text>
   <text x="1120" y="295" font-size="11" fill="#78350F">• reminder_rules</text>
-  <text x="1120" y="315" font-size="11" fill="#78350F">• garages</text>
+  <text x="1120" y="315" font-size="11" fill="#78350F">• garages &amp; geofences</text>
   <text x="1120" y="335" font-size="11" fill="#78350F">• service_logs</text>
   <text x="1120" y="355" font-size="11" fill="#78350F">• service_log_items</text>
   <text x="1120" y="375" font-size="11" fill="#78350F">• odometer_histories</text>

@@ -26,6 +26,7 @@
 erDiagram
     users ||--o{ vehicles : "owns"
     users ||--o{ garages : "pins"
+    users ||--o{ geofences : "configures"
     vehicle_models ||--o{ vehicles : "defines"
     vehicle_models ||--o{ model_component_configs : "configures"
     components ||--o{ model_component_configs : "standardizes"
@@ -33,6 +34,7 @@ erDiagram
     components ||--o{ reminder_rules : "governs"
     vehicles ||--o{ service_logs : "records"
     garages ||--o{ service_logs : "performs"
+    garages ||--o{ geofences : "monitored_by"
     service_logs ||--o{ service_log_items : "contains"
     components ||--o{ service_log_items : "specifies"
     vehicles ||--o{ odometer_histories : "logs"
@@ -51,8 +53,6 @@ erDiagram
         string vehicle_type
         string make
         string model
-        int year_start
-        int year_end
         timestamp created_at
         timestamp updated_at
     }
@@ -83,8 +83,10 @@ erDiagram
         uuid id PK
         uuid user_id FK
         uuid vehicle_model_id FK
+        string vehicle_type
         string license_plate
         int current_odometer
+        string odometer_unit
         timestamp created_at
         timestamp updated_at
     }
@@ -114,6 +116,20 @@ erDiagram
         decimal latitude
         decimal longitude
         boolean is_verified
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    geofences {
+        uuid id PK
+        uuid user_id FK
+        uuid garage_id FK
+        decimal latitude
+        decimal longitude
+        int radius_meters
+        int dwell_threshold_seconds
+        boolean is_active
+        timestamp last_triggered_at
         timestamp created_at
         timestamp updated_at
     }
@@ -174,10 +190,8 @@ erDiagram
 |---|---|---|---|---|
 | id | uuid | PRIMARY KEY, DEFAULT gen_random_uuid() | No | Unique model identifier |
 | vehicle_type | varchar(20) | CHECK in ('scooter', 'motorcycle', 'car') | No | Classification of vehicle |
-| make | varchar(50) | | No | Manufacturer (e.g., Honda, Toyota) |
+| make | varchar(50) | | No | Manufacturer (e.g., Honda, Toyota, Generic) |
 | model | varchar(50) | | No | Model name (e.g., Scoopy, Dream 125, Prius) |
-| year_start | integer | CHECK (year_start >= 1990) | No | Production start year |
-| year_end | integer | | Yes | Production end year (null if ongoing) |
 | created_at | timestamp with time zone | DEFAULT now() | No | Creation timestamp |
 | updated_at | timestamp with time zone | DEFAULT now() | No | Last update timestamp |
 
@@ -219,9 +233,11 @@ erDiagram
 |---|---|---|---|---|
 | id | uuid | PRIMARY KEY, DEFAULT gen_random_uuid() | No | Unique vehicle identifier |
 | user_id | uuid | FK → users.id ON DELETE CASCADE | No | Owning user |
-| vehicle_model_id | uuid | FK → vehicle_models.id ON DELETE RESTRICT | No | Reference to vehicle model |
+| vehicle_model_id | uuid | FK → vehicle_models.id ON DELETE SET NULL | Yes | Reference to vehicle model (null if user only selects vehicle_type) |
+| vehicle_type | varchar(20) | CHECK in ('scooter', 'motorcycle', 'car') | No | Selected vehicle type used for fallback rules when model is unknown |
 | license_plate | varchar(20) | | Yes | Cambodian license plate (e.g. 1JJ-8888) |
-| current_odometer | integer | DEFAULT 0, CHECK (current_odometer >= 0) | No | Latest recorded cumulative odometer in km |
+| current_odometer | integer | CHECK (current_odometer IS NULL OR current_odometer >= 0) | Yes | Latest cumulative odometer reading; null if odometer is broken or unknown |
+| odometer_unit | varchar(5) | DEFAULT 'km', CHECK in ('km', 'mi') | No | Distance measurement unit for this vehicle |
 | created_at | timestamp with time zone | DEFAULT now() | No | Creation timestamp |
 | updated_at | timestamp with time zone | DEFAULT now() | No | Last update timestamp |
 
@@ -236,9 +252,9 @@ erDiagram
 | component_id | uuid | FK → components.id ON DELETE RESTRICT | No | Monitored component |
 | interval_km | integer | CHECK (interval_km > 0) | No | Effective distance trigger |
 | interval_days | integer | CHECK (interval_days > 0) | No | Effective time trigger |
-| last_serviced_odometer | integer | DEFAULT 0 | No | Odometer at last service event |
+| last_serviced_odometer | integer | CHECK (last_serviced_odometer IS NULL OR last_serviced_odometer >= 0) | Yes | Odometer at last service event (null if tracked by time only) |
 | last_serviced_date | date | DEFAULT CURRENT_DATE | No | Date when component was last serviced |
-| next_due_odometer | integer | CHECK (next_due_odometer >= last_serviced_odometer) | No | Calculated target due km |
+| next_due_odometer | integer | CHECK (next_due_odometer IS NULL OR next_due_odometer >= last_serviced_odometer) | Yes | Calculated target due distance (null if tracked by time only) |
 | next_due_date | date | | No | Calculated target due date |
 | status | varchar(20) | CHECK in ('upcoming', 'due_soon', 'overdue', 'serviced') | No | Current R/Y/G health state |
 | is_active | boolean | DEFAULT true | No | Active tracking flag |
@@ -264,6 +280,24 @@ erDiagram
 
 ---
 
+### Table: geofences
+
+| Column | Data type | Constraints | Nullable | Description |
+|---|---|---|---|---|
+| id | uuid | PRIMARY KEY, DEFAULT gen_random_uuid() | No | Unique geofence record identifier |
+| user_id | uuid | FK → users.id ON DELETE CASCADE | Yes | User owning this active fence (null for global pre-seeded fences) |
+| garage_id | uuid | FK → garages.id ON DELETE CASCADE | No | Associated garage or roadside mechanic stall |
+| latitude | numeric(10,7) | CHECK (latitude BETWEEN -90 AND 90) | No | Center GPS latitude of geofence circle |
+| longitude | numeric(10,7) | CHECK (longitude BETWEEN -180 AND 180) | No | Center GPS longitude of geofence circle |
+| radius_meters | integer | DEFAULT 50, CHECK (radius_meters > 0) | No | Circular trigger radius in meters |
+| dwell_threshold_seconds | integer | DEFAULT 900, CHECK (dwell_threshold_seconds >= 60) | No | Required continuous dwell time (900s = 15 min) |
+| is_active | boolean | DEFAULT true | No | Whether background monitoring is active for this fence |
+| last_triggered_at | timestamp with time zone | | Yes | Timestamp of last dwell notification to enforce 12h cooldown |
+| created_at | timestamp with time zone | DEFAULT now() | No | Creation timestamp |
+| updated_at | timestamp with time zone | DEFAULT now() | No | Last update timestamp |
+
+---
+
 ### Table: service_logs
 
 | Column | Data type | Constraints | Nullable | Description |
@@ -272,7 +306,7 @@ erDiagram
 | vehicle_id | uuid | FK → vehicles.id ON DELETE CASCADE | No | Vehicle that was serviced |
 | garage_id | uuid | FK → garages.id ON DELETE SET NULL | Yes | Garage where service occurred |
 | service_date | date | DEFAULT CURRENT_DATE | No | Date service was performed |
-| odometer_km | integer | CHECK (odometer_km >= 0) | No | Odometer reading during service |
+| odometer_km | integer | CHECK (odometer_km IS NULL OR odometer_km >= 0) | Yes | Optional odometer reading during service (null if unknown/broken) |
 | total_cost_cents | integer | DEFAULT 0, CHECK (total_cost_cents >= 0) | No | Total cost in cents ($5.00 = 500) |
 | currency | varchar(3) | DEFAULT 'USD', CHECK in ('USD', 'KHR') | No | Payment currency |
 | notes | text | | Yes | Additional mechanic notes or remarks |
