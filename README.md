@@ -17,16 +17,16 @@ Update this section whenever you work on a phase. Your advisor reads it to follo
 
 | | |
 |---|---|
-| Now working on | Phase 3 complete (Deliverables ready for Saturday 17 October review) |
+| Now working on | Phase 4 complete (Figma UI/UX specifications and 7 exported screens) |
 | Blockers | None |
-| Last updated | 2026-10-17 |
+| Last updated | 2026-12-02 |
 
 | Phase | Planned due | Status | Submitted on |
 |---|---|---|---|
 | 1. Domain & Problem Teardown | Week 2 | Submitted | 2026-10-17 |
 | 2. Scope, Logic & MoSCoW | Week 3 | Submitted | 2026-10-17 |
 | 3. Architecture, ERD & API Planning | Week 4-5 | Submitted | 2026-10-17 |
-| 4. UI/UX & Figma Design | Week 6-7 | Not started | |
+| 4. UI/UX & Figma Design | Week 6-7 | Submitted | 2026-12-02 |
 | 5. Backend Core & API Implementation | Week 8-10 | Not started | |
 | 6. Frontend Client & Integration | Week 11-13 | Not started | |
 | 7. QA, Bug Fixes & Test Report | Week 14 | Not started | |
@@ -38,8 +38,8 @@ Status values: Not started · In progress · Submitted · Rework needed
 
 | Item | Link |
 |---|---|
-| Figma file | *To be added in Phase 4* |
-| Figma prototype | *To be added in Phase 4* |
+| Figma file | https://www.figma.com/design/xGT5ZNYAY8MUcpz3WXpHLs/Untitled?node-id=0-1&t=iEBP4PiOjhtb8j1Z-1 |
+| Figma prototype | https://www.figma.com/proto/xGT5ZNYAY8MUcpz3WXpHLs/Untitled?node-id=3-2&starting-point-node-id=3%3A2 |
 | Alpha demo video | *To be added in Phase 6* |
 | Thesis | *To be added in Phase 8* |
 | Defense slides | *To be added in Phase 8* |
