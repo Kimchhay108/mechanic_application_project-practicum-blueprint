@@ -201,8 +201,9 @@ class _MotoCareMapViewState extends State<MotoCareMapView> {
               ),
               children: [
                 TileLayer(
-                  urlTemplate:
-                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  urlTemplate: AppConfig.hasMapTilerKey
+                      ? 'https://api.maptiler.com/maps/outdoor-v4/256/{z}/{x}/{y}.png?key=${AppConfig.mapTilerApiKey}'
+                      : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                   userAgentPackageName: 'com.motocare.cambodia',
                 ),
                 if (widget.showGeofence)
