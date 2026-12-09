@@ -15,6 +15,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passCtrl = TextEditingController(text: 'password123');
   final _nameCtrl = TextEditingController();
   bool _isRegister = false;
+  bool _rememberMe = true;
 
   @override
   void dispose() {
@@ -31,7 +32,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref.read(authProvider.notifier).register(
             phone: phone,
             password: pass,
-            fullName: _nameCtrl.text.trim().isEmpty ? 'Rider' : _nameCtrl.text.trim(),
+            fullName:
+                _nameCtrl.text.trim().isEmpty ? 'Rider' : _nameCtrl.text.trim(),
           );
     } else {
       await ref.read(authProvider.notifier).login(phone, pass);
@@ -57,6 +59,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     decoration: BoxDecoration(
                       color: MotoCareColors.primary,
                       borderRadius: BorderRadius.circular(14),
+                      boxShadow: [
+                        BoxShadow(
+                          color: MotoCareColors.primary.withValues(alpha: 0.42),
+                          blurRadius: 18,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
                     child: const Icon(Icons.build_rounded, color: Colors.white),
                   ),
@@ -78,7 +87,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.2,
-                          color: MotoCareColors.primary,
+                          color: MotoCareColors.primaryHighlight,
                         ),
                       ),
                     ],
@@ -86,89 +95,136 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ],
               ),
               const SizedBox(height: 36),
-              const Text(
-                'WELCOME',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: MotoCareColors.primary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Care for every\njourney.',
-                style: TextStyle(
+              Text(
+                _isRegister ? 'Create Your\nAccount' : 'Login Your\nAccount',
+                style: const TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
                   height: 1.15,
                   color: MotoCareColors.ink,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               const Text(
-                'ថែទាំយានយន្តរបស់អ្នក',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: MotoCareColors.ink,
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Simple preventive care for scooters & cars.',
+                'ថែទាំយានយន្តរបស់អ្នក · Simple vehicle care',
                 style: TextStyle(fontSize: 14, color: MotoCareColors.slate),
-              ),
-              const SizedBox(height: 20),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: const [
-                  _FeatureChip('Offline-First'),
-                  _FeatureChip('At-Garage Alerts'),
-                  _FeatureChip('Khmer Slang'),
-                ],
               ),
               const SizedBox(height: 28),
               if (_isRegister) ...[
                 const Text(
-                  'Full name',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                  'Full Name',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13,
+                    color: MotoCareColors.slate,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _nameCtrl,
-                  decoration: _inputDeco('e.g. Davy'),
+                  decoration: const InputDecoration(
+                    hintText: 'e.g. Davy',
+                    prefixIcon: Icon(Icons.person_outline_rounded),
+                  ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
               ],
               const Text(
-                'Cambodian phone number',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                'Phone Number',
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 13,
+                  color: MotoCareColors.slate,
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: _phoneCtrl,
                 keyboardType: TextInputType.phone,
-                decoration: _inputDeco('+855 12 345 678'),
+                decoration: const InputDecoration(
+                  hintText: '+855 12 345 678',
+                  prefixIcon: Icon(Icons.phone_outlined),
+                ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               const Text(
                 'Password',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 13,
+                  color: MotoCareColors.slate,
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: _passCtrl,
                 obscureText: true,
-                decoration: _inputDeco('••••••••'),
+                decoration: const InputDecoration(
+                  hintText: '••••••••',
+                  prefixIcon: Icon(Icons.lock_outline_rounded),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: Checkbox(
+                          value: _rememberMe,
+                          activeColor: MotoCareColors.primary,
+                          side: const BorderSide(color: MotoCareColors.border),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          onChanged: (v) =>
+                              setState(() => _rememberMe = v ?? true),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Remember me',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: MotoCareColors.slate,
+                        ),
+                      ),
+                    ],
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Contact support to reset password.'),
+                        ),
+                      );
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: MotoCareColors.ink,
+                      padding: EdgeInsets.zero,
+                    ),
+                    child: const Text(
+                      'Forgot Password',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               if (auth.errorMessage != null) ...[
                 const SizedBox(height: 12),
                 Container(
+                  width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: MotoCareColors.errorBg,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: MotoCareColors.errorBorder),
                   ),
                   child: Text(
                     auth.errorMessage!,
@@ -180,9 +236,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ],
               const SizedBox(height: 24),
-              SizedBox(
+              Container(
                 width: double.infinity,
-                height: 52,
+                height: 54,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: MotoCareColors.primary.withValues(alpha: 0.45),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
                 child: ElevatedButton(
                   onPressed: auth.isLoading ? null : _submit,
                   style: ElevatedButton.styleFrom(
@@ -202,7 +268,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                         )
                       : Text(
-                          _isRegister ? 'Create Account  →' : 'Continue  →',
+                          _isRegister ? 'Sign Up' : 'Sign In',
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
@@ -210,15 +276,44 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 24),
+              const Center(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    _FeatureChip('Offline-First'),
+                    _FeatureChip('At-Garage Alerts'),
+                    _FeatureChip('Khmer Slang'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
               Center(
                 child: TextButton(
                   onPressed: () => setState(() => _isRegister = !_isRegister),
-                  child: Text(
-                    _isRegister
-                        ? 'Already have an account? Sign in'
-                        : 'New rider? Create account',
-                    style: const TextStyle(color: MotoCareColors.primary),
+                  child: RichText(
+                    text: TextSpan(
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: MotoCareColors.slate,
+                      ),
+                      children: [
+                        TextSpan(
+                          text: _isRegister
+                              ? 'Already have an account? '
+                              : 'New rider? ',
+                        ),
+                        TextSpan(
+                          text: _isRegister ? 'Sign In' : 'Sign Up',
+                          style: const TextStyle(
+                            color: MotoCareColors.primaryHighlight,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -228,24 +323,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
     );
   }
-
-  InputDecoration _inputDeco(String hint) => InputDecoration(
-        hintText: hint,
-        filled: true,
-        fillColor: MotoCareColors.surface,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: MotoCareColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: MotoCareColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: MotoCareColors.primary, width: 1.5),
-        ),
-      );
 }
 
 class _FeatureChip extends StatelessWidget {

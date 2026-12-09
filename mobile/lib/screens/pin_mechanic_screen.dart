@@ -38,8 +38,10 @@ class _PinMechanicScreenState extends ConsumerState<PinMechanicScreen> {
     try {
       await ref.read(motoCareServiceProvider).pinGarage(
             name: _nameCtrl.text.trim(),
-            phone: _phoneCtrl.text.trim().isEmpty ? null : _phoneCtrl.text.trim(),
-            address: _addrCtrl.text.trim().isEmpty ? null : _addrCtrl.text.trim(),
+            phone:
+                _phoneCtrl.text.trim().isEmpty ? null : _phoneCtrl.text.trim(),
+            address:
+                _addrCtrl.text.trim().isEmpty ? null : _addrCtrl.text.trim(),
           );
       ref.invalidate(garagesProvider);
       if (mounted) Navigator.pop(context, true);
@@ -72,16 +74,16 @@ class _PinMechanicScreenState extends ConsumerState<PinMechanicScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: MotoCareColors.navySoft,
+                color: MotoCareColors.primarySoft,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFC7D2FE)),
+                border: Border.all(color: MotoCareColors.primary),
               ),
               child: const Row(
                 children: [
                   CircleAvatar(
-                    backgroundColor: Colors.white,
+                    backgroundColor: MotoCareColors.inputBg,
                     child: Icon(Icons.location_on_outlined,
-                        color: MotoCareColors.primary),
+                        color: MotoCareColors.primaryHighlight),
                   ),
                   SizedBox(width: 12),
                   Expanded(
@@ -90,7 +92,9 @@ class _PinMechanicScreenState extends ConsumerState<PinMechanicScreen> {
                       children: [
                         Text('Save a trusted roadside mechanic',
                             style: TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 13)),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                color: MotoCareColors.ink)),
                         Text("We'll only use this location for arrival alerts.",
                             style: TextStyle(
                                 fontSize: 11, color: MotoCareColors.slate)),
@@ -103,99 +107,119 @@ class _PinMechanicScreenState extends ConsumerState<PinMechanicScreen> {
             const SizedBox(height: 18),
             TextField(
               controller: _nameCtrl,
-              decoration: InputDecoration(
-                labelText: 'Shop name',
-                filled: true,
-                fillColor: MotoCareColors.surface,
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12)),
-              ),
+              decoration: const InputDecoration(labelText: 'Shop name'),
             ),
             const SizedBox(height: 14),
             TextField(
               controller: _phoneCtrl,
               keyboardType: TextInputType.phone,
-              decoration: InputDecoration(
-                labelText: 'Phone number',
-                filled: true,
-                fillColor: MotoCareColors.surface,
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12)),
-              ),
+              decoration: const InputDecoration(labelText: 'Phone number'),
             ),
             const SizedBox(height: 14),
             TextField(
               controller: _addrCtrl,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 labelText: 'Address or landmark',
-                prefixIcon: const Icon(Icons.location_on_outlined),
-                filled: true,
-                fillColor: MotoCareColors.surface,
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                prefixIcon: Icon(
+                  Icons.location_on_outlined,
+                  color: MotoCareColors.primaryHighlight,
+                ),
               ),
             ),
             const SizedBox(height: 18),
-            Container(
-              height: 160,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: const Color(0xFFEBF0EC),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: MotoCareColors.border),
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: MotoCareColors.primary.withValues(alpha: 0.12),
-                      border: Border.all(color: MotoCareColors.primary),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                height: 170,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: MotoCareColors.inputBg,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: MotoCareColors.border),
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Subtle dark street grid lines
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 66,
+                      child: Container(height: 12, color: MotoCareColors.surface),
                     ),
-                  ),
-                  const CircleAvatar(
-                    radius: 16,
-                    backgroundColor: MotoCareColors.primary,
-                    child: Icon(Icons.location_on, color: Colors.white, size: 18),
-                  ),
-                  Positioned(
-                    right: 12,
-                    bottom: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
+                    Positioned(
+                      top: 0,
+                      bottom: 0,
+                      left: 140,
+                      child: Container(width: 12, color: MotoCareColors.surface),
+                    ),
+                    Container(
+                      width: 104,
+                      height: 104,
                       decoration: BoxDecoration(
-                        color: MotoCareColors.surface,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: MotoCareColors.border),
+                        shape: BoxShape.circle,
+                        color: MotoCareColors.primary.withValues(alpha: 0.16),
+                        border: Border.all(
+                          color: MotoCareColors.primaryHighlight,
+                          width: 1.5,
+                        ),
                       ),
-                      child: const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('50m alert area',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 11)),
-                          Text('Notify after 15 min',
-                              style: TextStyle(
-                                  fontSize: 10, color: MotoCareColors.slate)),
+                    ),
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: MotoCareColors.primary,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: MotoCareColors.primary.withValues(alpha: 0.6),
+                            blurRadius: 14,
+                          ),
                         ],
                       ),
+                      child: const Icon(Icons.location_on,
+                          color: Colors.white, size: 18),
                     ),
-                  ),
-                ],
+                    Positioned(
+                      right: 12,
+                      bottom: 12,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: MotoCareColors.surface,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: MotoCareColors.border),
+                        ),
+                        child: const Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('50m alert area',
+                                style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                    color: MotoCareColors.ink)),
+                            Text('Notify after 15 min',
+                                style: TextStyle(
+                                    fontSize: 10, color: MotoCareColors.slate)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             if (_error != null) ...[
               const SizedBox(height: 10),
-              Text(_error!, style: const TextStyle(color: MotoCareColors.errorText)),
+              Text(_error!,
+                  style: const TextStyle(color: MotoCareColors.errorText)),
             ],
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
-              height: 52,
+              height: 54,
               child: ElevatedButton(
                 onPressed: _saving ? null : _save,
                 style: ElevatedButton.styleFrom(

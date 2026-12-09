@@ -2,7 +2,7 @@
 
 **Objective:** Design every screen before you build it: a small design system, your screens and a clickable prototype of your core journeys.
 
-**Status:** Submitted · **Last updated:** 2026-12-02
+**Status:** Submitted · **Last updated:** 2026-12-09
 
 | Item | Value |
 |---|---|
@@ -22,39 +22,41 @@ Set both links to "Anyone with the link can view" and test them in a private bro
 
 ## 1. Your Figma File
 
-The Figma file (`390×844` mobile frames) organizes all 7 core screens (`SCR-01 / Login` through `SCR-07 / Service History`) with minimalist utility styling, bilingual Khmer mechanic slang + English labels, and clickable prototype flows connecting onboarding, vehicle creation, 1-tap service logging, garage directory/pinning, and service history.
+The Figma file (`390×844` mobile frames) organizes all 7 core screens (`SCR-01 / Login` through `SCR-07 / Service History`) and a dedicated `Style Guide` in a sleek automotive dark-mode aesthetic (inspired by Carvora: obsidian `#14151C` canvas, graphite `#1C1E28` cards, recessed `#0A0B0F` inputs, and electric cobalt `#2E44E6` primary actions), pairing bilingual Khmer mechanic slang with English labels and clickable prototype flows across onboarding, vehicle creation, 1-tap service logging, garage directory/pinning, and service history.
 
 ## 2. Design System Tokens
 
-**Color palette.** Text maintains a contrast ratio of at least 4.5:1 against its background.
+**Color palette (Automotive Dark Mode).** Text maintains a contrast ratio of at least 4.5:1 against its background.
 
 | Token | Hex | Used for |
 |---|---|---|
-| Primary | `#1E3A8A` | Primary CTA buttons, active bottom navigation items, brand mark |
-| Secondary | `#475569` | Secondary labels, muted icons, inactive navigation items |
-| Background | `#F8F9FA` | Warm off-white screen canvas |
-| Surface | `#FFFFFF` | Card containers with `1px` `#E5E7EB` hairline border and `12px` radius |
-| Success | `#ECFDF5` / `#065F46` | `Upcoming` (Green) reminder badge and confirmation snackbar |
-| Warning | `#FFFBEB` / `#92400E` | `Due Soon` (Yellow/Amber) reminder badge and odometer warning |
-| Error | `#FEF2F2` / `#991B1B` | `Overdue` (Red) reminder card accent and form validation errors |
+| Primary | `#2E44E6` | Primary CTA buttons, active accents, geofence pins, brand mark |
+| Primary Soft | `#1C254D` / `#738AFF` | Tinted selected chips, secondary badges, accent highlights |
+| Secondary | `#8E92A4` | Secondary labels, muted icons, inactive navigation items |
+| Background | `#14151C` | Obsidian dark screen canvas |
+| Surface | `#1C1E28` | Graphite card containers with `1px` `#2A2D3A` hairline border and `14px`–`16px` radius |
+| Input / Well | `#0A0B0F` | Recessed dark form fields, stat icon wells, and map canvas |
+| Success | `#102820` / `#34D399` | `On Track` (Green) reminder badge, bar `#10B981`, confirmation snackbar |
+| Warning | `#2B2112` / `#FBBF24` | `Due Soon` (Amber) reminder badge, bar `#F59E0B`, odometer warning |
+| Error | `#2C161B` / `#F87171` | `Overdue` (Red) reminder card accent, bar `#EF4444`, form validation errors |
 
 **Fonts**
 
 | Use | Font, size and weight |
 |---|---|
-| Headings | Inter / Kantumruy Pro `22 px` Bold (`#111827`) |
-| Body text | Inter / Kantumruy Pro `14 px` Regular (`#111827`) |
-| Small text | Inter / Kantumruy Pro `12 px` Medium (`#6B7280`) |
+| Headings | Inter / Kantumruy Pro `22–28 px` Bold (`#FFFFFF`) |
+| Body text | Inter / Kantumruy Pro `14 px` Regular (`#FFFFFF`) |
+| Small text | Inter / Kantumruy Pro `12 px` Medium (`#8E92A4`) |
 
 **Component inventory**
 
 | Component | Variants and states | Done (Yes/No) |
 |---|---|---|
-| Buttons | Primary (`#1E3A8A`), Secondary (outlined), Quick-action (`Mark Done`), Disabled, Loading | Yes |
-| Text inputs | Phone input (`+855`), Odometer (`km`/`mi`), Cost (`USD`/`KHR`), Default, Focused, Error | Yes |
+| Buttons | Primary (`#2E44E6`), Secondary (graphite outlined `#2A2D3A`), Quick-action (`Mark Done`), Disabled, Loading | Yes |
+| Text inputs | Recessed `#0A0B0F` Phone input (`+855`), Odometer (`km`/`mi`), Cost (`USD`/`KHR`), Default, Focused, Error | Yes |
 | Dropdowns | Optional Make/Model selector, Garage selector | Yes |
-| Cards | Vehicle Odometer card, R/Y/G Maintenance Status cards, Garage listing card, Service History log card | Yes |
-| Bottom navigation | 3-tab bar (`Home`, `Garages`, `History`) with active/inactive states | Yes |
+| Cards | 3-column Automotive Stat Hero card, R/Y/G Maintenance Status cards, Garage listing card, Lifetime Care & Service History cards | Yes |
+| Bottom navigation | 3-tab dark bar (`Home`, `Garages`, `History`) with `#1C254D` active indicator and `#738AFF` icon | Yes |
 | Loading, empty and error states | Empty vehicle state ("No vehicles yet"), At-Garage 15-min dwell banner, Odometer validation error | Yes |
 
 ## 3. Screen-by-Screen Catalog

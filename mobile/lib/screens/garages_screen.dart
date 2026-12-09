@@ -31,7 +31,10 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             const Text('Garages',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    color: MotoCareColors.ink)),
             const Text('Your trusted mechanics, close by.',
                 style: TextStyle(fontSize: 13, color: MotoCareColors.slate)),
             const SizedBox(height: 16),
@@ -39,17 +42,17 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: MotoCareColors.navySoft,
+                  color: MotoCareColors.primarySoft,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFC7D2FE)),
+                  border: Border.all(color: MotoCareColors.primary),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const CircleAvatar(
-                      backgroundColor: Colors.white,
+                      backgroundColor: MotoCareColors.inputBg,
                       child: Icon(Icons.location_on_outlined,
-                          color: MotoCareColors.primary),
+                          color: MotoCareColors.primaryHighlight),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -58,7 +61,9 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
                         children: [
                           const Text('At ជាង រិទ្ធ for 15 min',
                               style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 14)),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  color: MotoCareColors.ink)),
                           const Text('Are you getting a service?',
                               style: TextStyle(
                                   fontSize: 12, color: MotoCareColors.slate)),
@@ -78,6 +83,9 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: MotoCareColors.primary,
                                   foregroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
                                   visualDensity: VisualDensity.compact,
                                 ),
                                 child: const Text('Log Now'),
@@ -86,7 +94,9 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
                               TextButton(
                                 onPressed: () =>
                                     setState(() => _showDwellBanner = false),
-                                child: const Text('Dismiss'),
+                                child: const Text('Dismiss',
+                                    style:
+                                        TextStyle(color: MotoCareColors.slate)),
                               ),
                             ],
                           ),
@@ -100,15 +110,9 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
             ],
             TextField(
               onChanged: (v) => setState(() => _search = v.toLowerCase()),
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 hintText: 'Search garages',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: MotoCareColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: MotoCareColors.border),
-                ),
+                prefixIcon: Icon(Icons.search),
               ),
             ),
             const SizedBox(height: 12),
@@ -118,14 +122,19 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
                 MaterialPageRoute(builder: (_) => const PinMechanicScreen()),
               ),
               style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(46),
+                minimumSize: const Size.fromHeight(48),
+                backgroundColor: MotoCareColors.surface,
+                foregroundColor: MotoCareColors.primaryHighlight,
                 side: const BorderSide(color: MotoCareColors.primary),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
               icon: const Icon(Icons.add_location_alt_outlined),
-              label: const Text('+ Pin My Mechanic · បន្ថែមជាង'),
+              label: const Text(
+                '+ Pin My Mechanic · បន្ថែមជាង',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
             ),
             const SizedBox(height: 18),
             garagesAsync.when(
@@ -138,7 +147,12 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
                 if (filtered.isEmpty) {
                   return const Padding(
                     padding: EdgeInsets.all(24),
-                    child: Center(child: Text('No garages found')),
+                    child: Center(
+                      child: Text(
+                        'No garages found',
+                        style: TextStyle(color: MotoCareColors.slate),
+                      ),
+                    ),
                   );
                 }
                 return Column(
@@ -148,7 +162,7 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: MotoCareColors.surface,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: MotoCareColors.border),
                       ),
                       child: Row(
@@ -157,12 +171,13 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
                             width: 44,
                             height: 44,
                             decoration: BoxDecoration(
-                              color: MotoCareColors.background,
+                              color: MotoCareColors.inputBg,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: MotoCareColors.border),
                             ),
                             child: const Icon(Icons.build_rounded,
-                                color: MotoCareColors.primary),
+                                size: 20,
+                                color: MotoCareColors.primaryHighlight),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -172,8 +187,10 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
                                 Text(
                                   g.name,
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14),
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    color: MotoCareColors.ink,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 Row(
@@ -183,7 +200,7 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
                                           horizontal: 8, vertical: 2),
                                       decoration: BoxDecoration(
                                         color: g.isUserPin
-                                            ? MotoCareColors.navySoft
+                                            ? MotoCareColors.primarySoft
                                             : MotoCareColors.successBg,
                                         borderRadius: BorderRadius.circular(10),
                                       ),
@@ -193,7 +210,7 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
                                           fontSize: 10,
                                           fontWeight: FontWeight.w600,
                                           color: g.isUserPin
-                                              ? MotoCareColors.primary
+                                              ? MotoCareColors.primaryHighlight
                                               : MotoCareColors.successText,
                                         ),
                                       ),
@@ -222,14 +239,26 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
                             ),
                           ),
                           if (g.phone != null)
-                            IconButton(
-                              onPressed: () {
+                            InkWell(
+                              onTap: () {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(content: Text('Call ${g.phone}')),
                                 );
                               },
-                              icon: const Icon(Icons.phone_outlined,
-                                  color: MotoCareColors.primary),
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                width: 38,
+                                height: 38,
+                                decoration: const BoxDecoration(
+                                  color: MotoCareColors.primarySoft,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.phone_outlined,
+                                  size: 18,
+                                  color: MotoCareColors.primaryHighlight,
+                                ),
+                              ),
                             ),
                         ],
                       ),

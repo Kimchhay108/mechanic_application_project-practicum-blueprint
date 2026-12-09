@@ -32,7 +32,7 @@ class _MotoCareAppState extends ConsumerState<MotoCareApp> {
     return MaterialApp(
       title: 'MotoCare Cambodia',
       debugShowCheckedModeBanner: false,
-      theme: MotoCareTheme.light,
+      theme: MotoCareTheme.dark,
       home: auth.isAuthenticated ? const MainShell() : const LoginScreen(),
     );
   }
@@ -58,29 +58,31 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: _screens[_index],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        backgroundColor: MotoCareColors.surface,
-        indicatorColor: MotoCareColors.navySoft,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home, color: MotoCareColors.primary),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.location_on_outlined),
-            selectedIcon:
-                Icon(Icons.location_on, color: MotoCareColors.primary),
-            label: 'Garages',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.history_outlined),
-            selectedIcon: Icon(Icons.history, color: MotoCareColors.primary),
-            label: 'History',
-          ),
-        ],
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: MotoCareColors.border)),
+        ),
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.location_on_outlined),
+              selectedIcon: Icon(Icons.location_on),
+              label: 'Garages',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.history_outlined),
+              selectedIcon: Icon(Icons.history),
+              label: 'History',
+            ),
+          ],
+        ),
       ),
     );
   }

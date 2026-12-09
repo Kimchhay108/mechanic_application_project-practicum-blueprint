@@ -108,7 +108,7 @@ class _LogServiceSheetState extends ConsumerState<LogServiceSheet> {
       padding: EdgeInsets.only(
         left: 20,
         right: 20,
-        top: 16,
+        top: 14,
         bottom: MediaQuery.of(context).viewInsets.bottom + 24,
       ),
       child: SingleChildScrollView(
@@ -126,18 +126,54 @@ class _LogServiceSheetState extends ConsumerState<LogServiceSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
-            const Text(
-              'Log Service',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const Text(
-              'កត់ត្រាការជួសជុល',
-              style: TextStyle(fontSize: 13, color: MotoCareColors.slate),
+            const SizedBox(height: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Log Service',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: MotoCareColors.ink,
+                      ),
+                    ),
+                    Text(
+                      'កត់ត្រាការជួសជុល',
+                      style:
+                          TextStyle(fontSize: 13, color: MotoCareColors.slate),
+                    ),
+                  ],
+                ),
+                InkWell(
+                  onTap: () => Navigator.pop(context),
+                  borderRadius: BorderRadius.circular(20),
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: MotoCareColors.inputBg,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: MotoCareColors.border),
+                    ),
+                    child: const Icon(Icons.close,
+                        size: 18, color: MotoCareColors.slate),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 18),
-            const Text('What was serviced?',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+            const Text(
+              'What was serviced?',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                color: MotoCareColors.ink,
+              ),
+            ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -145,10 +181,26 @@ class _LogServiceSheetState extends ConsumerState<LogServiceSheet> {
               children: _presets.map((p) {
                 final selected = _selectedCodes.contains(p.$1);
                 return FilterChip(
-                  label: Text(p.$2),
+                  label: Text(
+                    p.$2,
+                    style: TextStyle(
+                      color: selected
+                          ? MotoCareColors.ink
+                          : MotoCareColors.slate,
+                      fontWeight:
+                          selected ? FontWeight.w600 : FontWeight.normal,
+                    ),
+                  ),
                   selected: selected,
-                  selectedColor: MotoCareColors.navySoft,
-                  checkmarkColor: MotoCareColors.primary,
+                  backgroundColor: MotoCareColors.inputBg,
+                  selectedColor: MotoCareColors.primarySoft,
+                  checkmarkColor: MotoCareColors.primaryHighlight,
+                  side: BorderSide(
+                    color: selected
+                        ? MotoCareColors.primary
+                        : MotoCareColors.border,
+                  ),
+                  shape: const StadiumBorder(),
                   onSelected: (val) => setState(() {
                     if (val) {
                       _selectedCodes.add(p.$1);
@@ -169,8 +221,9 @@ class _LogServiceSheetState extends ConsumerState<LogServiceSheet> {
                     decoration: InputDecoration(
                       labelText: 'Cost',
                       prefixText: _currency == 'USD' ? '\$ ' : '៛ ',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                      prefixStyle: const TextStyle(
+                        color: MotoCareColors.primaryHighlight,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
@@ -180,12 +233,9 @@ class _LogServiceSheetState extends ConsumerState<LogServiceSheet> {
                   child: TextField(
                     controller: _odoCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       labelText: 'Odometer · Optional',
                       suffixText: 'km',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
                     ),
                   ),
                 ),
@@ -206,11 +256,12 @@ class _LogServiceSheetState extends ConsumerState<LogServiceSheet> {
               error: (_, __) => const SizedBox.shrink(),
               data: (garages) => DropdownButtonFormField<String?>(
                 value: _garageId,
-                decoration: InputDecoration(
+                dropdownColor: MotoCareColors.surface,
+                decoration: const InputDecoration(
                   labelText: 'Garage · Optional',
-                  prefixIcon: const Icon(Icons.location_on_outlined),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                  prefixIcon: Icon(
+                    Icons.location_on_outlined,
+                    color: MotoCareColors.primaryHighlight,
                   ),
                 ),
                 items: [
@@ -230,12 +281,13 @@ class _LogServiceSheetState extends ConsumerState<LogServiceSheet> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 10),
-              Text(_error!, style: const TextStyle(color: MotoCareColors.errorText)),
+              Text(_error!,
+                  style: const TextStyle(color: MotoCareColors.errorText)),
             ],
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
-              height: 52,
+              height: 54,
               child: ElevatedButton(
                 onPressed: _saving ? null : _save,
                 style: ElevatedButton.styleFrom(
@@ -248,7 +300,8 @@ class _LogServiceSheetState extends ConsumerState<LogServiceSheet> {
                 child: _saving
                     ? const CircularProgressIndicator(color: Colors.white)
                     : const Text('Save Record  →',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                        style: TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600)),
               ),
             ),
           ],

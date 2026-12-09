@@ -31,7 +31,8 @@ class HomeScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: const Text('Cancel',
+                style: TextStyle(color: MotoCareColors.slate)),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -52,6 +53,10 @@ class HomeScreen extends ConsumerWidget {
                 }
               }
             },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: MotoCareColors.primary,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('Save'),
           ),
         ],
@@ -79,6 +84,10 @@ class HomeScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   ElevatedButton(
                     onPressed: () => ref.invalidate(vehiclesProvider),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: MotoCareColors.primary,
+                      foregroundColor: Colors.white,
+                    ),
                     child: const Text('Retry'),
                   ),
                 ],
@@ -94,11 +103,12 @@ class HomeScreen extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Icons.two_wheeler_rounded,
-                          size: 56, color: MotoCareColors.primary),
+                          size: 56, color: MotoCareColors.primaryHighlight),
                       const SizedBox(height: 12),
                       const Text(
                         'No vehicles yet',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 6),
                       const Text(
@@ -113,6 +123,10 @@ class HomeScreen extends ConsumerWidget {
                           MaterialPageRoute(
                               builder: (_) => const AddVehicleScreen()),
                         ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: MotoCareColors.primary,
+                          foregroundColor: Colors.white,
+                        ),
                         child: const Text('+ Add Vehicle'),
                       ),
                     ],
@@ -125,6 +139,7 @@ class HomeScreen extends ConsumerWidget {
             final currentVehicle = vehicles[safeIdx];
             final remindersAsync =
                 ref.watch(remindersProvider(currentVehicle.id));
+            final healthPct = currentVehicle.overdueCount > 0 ? 67 : 96;
 
             return RefreshIndicator(
               onRefresh: () async {
@@ -139,38 +154,62 @@ class HomeScreen extends ConsumerWidget {
                       Expanded(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
+                              horizontal: 12, vertical: 4),
                           decoration: BoxDecoration(
                             color: MotoCareColors.surface,
-                            borderRadius: BorderRadius.circular(21),
+                            borderRadius: BorderRadius.circular(24),
                             border: Border.all(color: MotoCareColors.border),
                           ),
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<int>(
-                              value: safeIdx,
-                              isExpanded: true,
-                              items: [
-                                for (var i = 0; i < vehicles.length; i++)
-                                  DropdownMenuItem(
-                                    value: i,
-                                    child: Text(
-                                      vehicles[i].title,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 30,
+                                height: 30,
+                                decoration: const BoxDecoration(
+                                  color: MotoCareColors.primarySoft,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.two_wheeler_rounded,
+                                  size: 16,
+                                  color: MotoCareColors.primaryHighlight,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: DropdownButtonHideUnderline(
+                                  child: DropdownButton<int>(
+                                    value: safeIdx,
+                                    isExpanded: true,
+                                    dropdownColor: MotoCareColors.surface,
+                                    iconEnabledColor: MotoCareColors.slate,
+                                    items: [
+                                      for (var i = 0; i < vehicles.length; i++)
+                                        DropdownMenuItem(
+                                          value: i,
+                                          child: Text(
+                                            vehicles[i].title,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w600,
+                                              color: MotoCareColors.ink,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                    onChanged: (idx) {
+                                      if (idx != null) {
+                                        ref
+                                            .read(selectedVehicleIndexProvider
+                                                .notifier)
+                                            .state = idx;
+                                      }
+                                    },
                                   ),
-                              ],
-                              onChanged: (idx) {
-                                if (idx != null) {
-                                  ref
-                                      .read(selectedVehicleIndexProvider.notifier)
-                                      .state = idx;
-                                }
-                              },
-                            ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -183,9 +222,16 @@ class HomeScreen extends ConsumerWidget {
                         ),
                         style: OutlinedButton.styleFrom(
                           shape: const StadiumBorder(),
-                          backgroundColor: MotoCareColors.surface,
+                          backgroundColor: MotoCareColors.primarySoft,
+                          foregroundColor: MotoCareColors.primaryHighlight,
+                          side: const BorderSide(color: MotoCareColors.primary),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
                         ),
-                        child: const Text('+ Add'),
+                        child: const Text(
+                          '+ Add',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
                       ),
                     ],
                   ),
@@ -193,7 +239,7 @@ class HomeScreen extends ConsumerWidget {
                   Text(
                     'សួស្តី, ${user?.fullName ?? 'Rider'}',
                     style: const TextStyle(
-                      fontSize: 24,
+                      fontSize: 26,
                       fontWeight: FontWeight.bold,
                       color: MotoCareColors.ink,
                     ),
@@ -201,78 +247,98 @@ class HomeScreen extends ConsumerWidget {
                   const SizedBox(height: 4),
                   Text(
                     currentVehicle.overdueCount > 0
-                        ? '${currentVehicle.overdueCount} item(s) need attention today'
-                        : 'All maintenance items are in good shape',
+                        ? '${currentVehicle.overdueCount} item(s) need your attention today'
+                        : 'All maintenance items are on track',
                     style: const TextStyle(
                         fontSize: 13, color: MotoCareColors.slate),
                   ),
                   const SizedBox(height: 16),
+                  // Carvora-inspired 3-column automotive telemetry hero card
                   Container(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: MotoCareColors.primary,
-                      borderRadius: BorderRadius.circular(16),
+                      color: MotoCareColors.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: MotoCareColors.border),
                     ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'CURRENT ODOMETER',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFFBFDBFE),
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  currentVehicle.currentOdometer != null
-                                      ? '${currentVehicle.currentOdometer} ${currentVehicle.odometerUnit}'
-                                      : 'Time-based mode',
-                                  style: const TextStyle(
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            OutlinedButton(
-                              onPressed: () => _showUpdateOdometerDialog(
-                                  context, ref, currentVehicle),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                side: const BorderSide(color: Color(0xFF60A5FA)),
-                                shape: const StadiumBorder(),
+                            Expanded(
+                              child: _StatTile(
+                                icon: Icons.speed_rounded,
+                                iconColor: MotoCareColors.ink,
+                                value: currentVehicle.currentOdometer != null
+                                    ? '${currentVehicle.currentOdometer} ${currentVehicle.odometerUnit}'
+                                    : 'Time-based',
+                                label: 'Odometer',
                               ),
-                              child: Text('Update ${currentVehicle.odometerUnit}'),
+                            ),
+                            Container(
+                              width: 1,
+                              height: 62,
+                              color: MotoCareColors.border,
+                            ),
+                            Expanded(
+                              child: _StatTile(
+                                icon: Icons.monitor_heart_outlined,
+                                iconColor: MotoCareColors.successText,
+                                value: '$healthPct%',
+                                label: 'Health',
+                              ),
+                            ),
+                            Container(
+                              width: 1,
+                              height: 62,
+                              color: MotoCareColors.border,
+                            ),
+                            Expanded(
+                              child: _StatTile(
+                                icon: Icons.warning_amber_rounded,
+                                iconColor: currentVehicle.overdueCount > 0
+                                    ? MotoCareColors.errorText
+                                    : MotoCareColors.successText,
+                                value: '${currentVehicle.overdueCount} due',
+                                label: 'Overdue',
+                              ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 14),
-                        const Text(
-                          'Vehicle Health Status',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFFDBEAFE),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(3),
-                          child: LinearProgressIndicator(
-                            value: currentVehicle.overdueCount > 0 ? 0.67 : 0.95,
-                            minHeight: 6,
-                            backgroundColor: const Color(0xFF172554),
-                            valueColor: const AlwaysStoppedAnimation(
-                                MotoCareColors.successBar),
-                          ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(4),
+                                child: LinearProgressIndicator(
+                                  value: healthPct / 100.0,
+                                  minHeight: 7,
+                                  backgroundColor: MotoCareColors.inputBg,
+                                  valueColor: const AlwaysStoppedAnimation(
+                                      MotoCareColors.primary),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            ElevatedButton(
+                              onPressed: () => _showUpdateOdometerDialog(
+                                  context, ref, currentVehicle),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: MotoCareColors.primary,
+                                foregroundColor: Colors.white,
+                                shape: const StadiumBorder(),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 8),
+                                minimumSize: const Size(0, 34),
+                              ),
+                              child: Text(
+                                'Update ${currentVehicle.odometerUnit}',
+                                style: const TextStyle(
+                                    fontSize: 12, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -284,7 +350,9 @@ class HomeScreen extends ConsumerWidget {
                       const Text(
                         'Maintenance',
                         style: TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.bold),
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: MotoCareColors.ink),
                       ),
                       remindersAsync.maybeWhen(
                         data: (r) => Text(
@@ -346,12 +414,67 @@ class HomeScreen extends ConsumerWidget {
             ),
             backgroundColor: MotoCareColors.primary,
             foregroundColor: Colors.white,
+            shape: const StadiumBorder(),
             icon: const Icon(Icons.add),
-            label: const Text('Log Service'),
+            label: const Text(
+              'Log Service',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
           );
         },
         orElse: () => null,
       ),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String value;
+  final String label;
+
+  const _StatTile({
+    required this.icon,
+    required this.iconColor,
+    required this.value,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: MotoCareColors.inputBg,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: MotoCareColors.border),
+          ),
+          child: Icon(icon, size: 18, color: iconColor),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: MotoCareColors.ink,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            color: MotoCareColors.slate,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -387,6 +510,11 @@ class _ReminderCard extends StatelessWidget {
         : isDueSoon
             ? MotoCareColors.warningBar
             : MotoCareColors.successBar;
+    final statusIcon = isOverdue
+        ? Icons.warning_amber_rounded
+        : isDueSoon
+            ? Icons.schedule_rounded
+            : Icons.check_rounded;
     final badgeLabel =
         isOverdue ? 'Overdue' : isDueSoon ? 'Due soon' : 'On track';
 
@@ -406,7 +534,7 @@ class _ReminderCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: MotoCareColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: MotoCareColors.border),
       ),
       child: Row(
@@ -414,11 +542,21 @@ class _ReminderCard extends StatelessWidget {
         children: [
           Container(
             width: 4,
-            height: isOverdue ? 88 : 64,
+            height: isOverdue ? 96 : 70,
             decoration: BoxDecoration(
               color: bar,
               borderRadius: BorderRadius.circular(2),
             ),
+          ),
+          const SizedBox(width: 10),
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(statusIcon, size: 18, color: fg),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -444,12 +582,15 @@ class _ReminderCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      subtitleText,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: isOverdue ? fg : MotoCareColors.slate,
+                    Expanded(
+                      child: Text(
+                        subtitleText,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: isOverdue ? fg : MotoCareColors.slate,
+                        ),
                       ),
                     ),
                   ],
@@ -460,13 +601,21 @@ class _ReminderCard extends StatelessWidget {
                     Text(
                       rule.nameKm,
                       style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.bold),
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: MotoCareColors.ink,
+                      ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      rule.nameEn,
-                      style: const TextStyle(
-                          fontSize: 13, color: MotoCareColors.slate),
+                    Expanded(
+                      child: Text(
+                        rule.nameEn,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: MotoCareColors.slate,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -476,7 +625,7 @@ class _ReminderCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: rule.wearRatio.clamp(0.05, 1.0),
                     minHeight: 5,
-                    backgroundColor: bg,
+                    backgroundColor: MotoCareColors.inputBg,
                     valueColor: AlwaysStoppedAnimation(bar),
                   ),
                 ),
@@ -487,11 +636,17 @@ class _ReminderCard extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       backgroundColor: MotoCareColors.errorBg,
                       foregroundColor: MotoCareColors.errorText,
-                      side: const BorderSide(color: Color(0xFFFCA5A5)),
+                      side: const BorderSide(color: MotoCareColors.errorBorder),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       visualDensity: VisualDensity.compact,
                     ),
-                    child: const Text('✓  ដូររួចរាល់ · Mark Done',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                    child: const Text(
+                      '✓  ដូររួចរាល់ · Mark Done',
+                      style:
+                          TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ],
               ],

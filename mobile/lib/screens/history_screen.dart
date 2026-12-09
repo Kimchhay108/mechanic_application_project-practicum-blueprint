@@ -16,7 +16,12 @@ class HistoryScreen extends ConsumerWidget {
 
     if (activeVehicle == null) {
       return const Scaffold(
-        body: Center(child: Text('Add a vehicle to view service history.')),
+        body: Center(
+          child: Text(
+            'Add a vehicle to view service history.',
+            style: TextStyle(color: MotoCareColors.slate),
+          ),
+        ),
       );
     }
 
@@ -28,7 +33,10 @@ class HistoryScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           children: [
             const Text('Service history',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    color: MotoCareColors.ink)),
             const Text("Your vehicle's maintenance passport.",
                 style: TextStyle(fontSize: 13, color: MotoCareColors.slate)),
             const SizedBox(height: 16),
@@ -37,7 +45,9 @@ class HistoryScreen extends ConsumerWidget {
               error: (e, _) => Text('Failed to load history: $e'),
               data: (logs) {
                 final totalCents = logs.fold<int>(
-                    0, (sum, l) => sum + (l.currency == 'USD' ? l.totalCostCents : 0));
+                    0,
+                    (sum, l) =>
+                        sum + (l.currency == 'USD' ? l.totalCostCents : 0));
                 final totalUsd = (totalCents / 100).toStringAsFixed(2);
 
                 return Column(
@@ -46,8 +56,9 @@ class HistoryScreen extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: MotoCareColors.primary,
-                        borderRadius: BorderRadius.circular(16),
+                        color: MotoCareColors.surface,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: MotoCareColors.border),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,30 +73,42 @@ class HistoryScreen extends ConsumerWidget {
                                       style: TextStyle(
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
-                                          color: Color(0xFFBFDBFE))),
+                                          letterSpacing: 1.0,
+                                          color: MotoCareColors.slate)),
                                   const SizedBox(height: 4),
                                   Text('\$$totalUsd',
                                       style: const TextStyle(
-                                          fontSize: 28,
+                                          fontSize: 30,
                                           fontWeight: FontWeight.bold,
-                                          color: Colors.white)),
+                                          color:
+                                              MotoCareColors.primaryHighlight)),
                                   Text(
                                       'total spent · ${logs.length} service(s)',
                                       style: const TextStyle(
                                           fontSize: 12,
-                                          color: Color(0xFFDBEAFE))),
+                                          color: MotoCareColors.slate)),
                                 ],
                               ),
-                              const CircleAvatar(
-                                backgroundColor: Color(0xFF2E4DA7),
-                                child: Icon(Icons.description_outlined,
-                                    color: Colors.white),
+                              Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: MotoCareColors.inputBg,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border:
+                                      Border.all(color: MotoCareColors.border),
+                                ),
+                                child: const Icon(
+                                  Icons.description_outlined,
+                                  color: MotoCareColors.primaryHighlight,
+                                ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 16),
                           SizedBox(
                             width: double.infinity,
+                            height: 46,
                             child: ElevatedButton(
                               onPressed: () {
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -97,10 +120,10 @@ class HistoryScreen extends ConsumerWidget {
                                 );
                               },
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white,
-                                foregroundColor: MotoCareColors.primary,
+                                backgroundColor: MotoCareColors.primary,
+                                foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10)),
+                                    borderRadius: BorderRadius.circular(12)),
                               ),
                               child: const Text('Export PDF Passport  ↗',
                                   style:
@@ -113,13 +136,18 @@ class HistoryScreen extends ConsumerWidget {
                     const SizedBox(height: 20),
                     const Text('Service timeline',
                         style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold)),
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: MotoCareColors.ink)),
                     const SizedBox(height: 12),
                     if (logs.isEmpty)
                       const Padding(
                         padding: EdgeInsets.all(24),
                         child: Center(
-                          child: Text('No service logs yet.'),
+                          child: Text(
+                            'No service logs yet.',
+                            style: TextStyle(color: MotoCareColors.slate),
+                          ),
                         ),
                       )
                     else
@@ -139,7 +167,7 @@ class HistoryScreen extends ConsumerWidget {
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
                             color: MotoCareColors.surface,
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: MotoCareColors.border),
                           ),
                           child: Column(
@@ -153,26 +181,29 @@ class HistoryScreen extends ConsumerWidget {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 10, vertical: 4),
                                     decoration: BoxDecoration(
-                                      color: MotoCareColors.navySoft,
+                                      color: MotoCareColors.primarySoft,
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Text(kmTag,
                                         style: const TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.bold,
-                                            color: MotoCareColors.primary)),
+                                            color: MotoCareColors
+                                                .primaryHighlight)),
                                   ),
                                   Text(costStr,
                                       style: const TextStyle(
                                           fontSize: 15,
-                                          fontWeight: FontWeight.bold)),
+                                          fontWeight: FontWeight.bold,
+                                          color: MotoCareColors.ink)),
                                 ],
                               ),
                               const SizedBox(height: 8),
                               Text(enName,
                                   style: const TextStyle(
                                       fontSize: 14,
-                                      fontWeight: FontWeight.w600)),
+                                      fontWeight: FontWeight.w600,
+                                      color: MotoCareColors.ink)),
                               const SizedBox(height: 6),
                               Row(
                                 mainAxisAlignment:

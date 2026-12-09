@@ -33,7 +33,8 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
     if (!_unknownOdometer && _odoCtrl.text.trim().isNotEmpty) {
       odo = int.tryParse(_odoCtrl.text.trim());
       if (odo == null || odo < 0) {
-        setState(() => _error = 'Please enter a valid positive odometer reading');
+        setState(
+            () => _error = 'Please enter a valid positive odometer reading');
         return;
       }
     }
@@ -47,7 +48,8 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
       await ref.read(motoCareServiceProvider).createVehicle(
             vehicleType: _selectedType,
             vehicleModelId: _selectedModelId,
-            licensePlate: _plateCtrl.text.trim().isEmpty ? null : _plateCtrl.text.trim(),
+            licensePlate:
+                _plateCtrl.text.trim().isEmpty ? null : _plateCtrl.text.trim(),
             currentOdometer: odo,
             odometerUnit: _unit,
           );
@@ -69,7 +71,8 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Add a vehicle', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
+            Text('Add a vehicle',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
             Text('Just the basics — you can edit this later.',
                 style: TextStyle(fontSize: 12, color: MotoCareColors.slate)),
           ],
@@ -120,21 +123,19 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
             const SizedBox(height: 10),
             modelsAsync.when(
               loading: () => const LinearProgressIndicator(),
-              error: (_, __) => const Text('Using default rules for selected vehicle type'),
+              error: (_, __) => const Text(
+                'Using default rules for selected vehicle type',
+                style: TextStyle(color: MotoCareColors.slate),
+              ),
               data: (models) {
                 final filtered = models
-                    .where((m) => m.vehicleType == _selectedType && m.make != 'Generic')
+                    .where((m) =>
+                        m.vehicleType == _selectedType && m.make != 'Generic')
                     .toList();
                 return DropdownButtonFormField<String?>(
                   value: _selectedModelId,
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: MotoCareColors.surface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: MotoCareColors.border),
-                    ),
-                  ),
+                  dropdownColor: MotoCareColors.surface,
+                  decoration: const InputDecoration(),
                   items: [
                     const DropdownMenuItem<String?>(
                       value: null,
@@ -152,7 +153,8 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
               },
             ),
             const SizedBox(height: 24),
-            const _StepHeader(step: '3', title: 'Current odometer', optional: true),
+            const _StepHeader(
+                step: '3', title: 'Current odometer', optional: true),
             const SizedBox(height: 10),
             Row(
               children: [
@@ -161,13 +163,8 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                     controller: _odoCtrl,
                     enabled: !_unknownOdometer,
                     keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       hintText: 'e.g. 12450',
-                      filled: true,
-                      fillColor: MotoCareColors.surface,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
                     ),
                   ),
                 ),
@@ -184,6 +181,8 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
             ),
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
+              activeColor: MotoCareColors.primary,
+              side: const BorderSide(color: MotoCareColors.border),
               value: _unknownOdometer,
               onChanged: (v) => setState(() => _unknownOdometer = v ?? false),
               title: const Text(
@@ -195,24 +194,20 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
             const SizedBox(height: 8),
             TextField(
               controller: _plateCtrl,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 labelText: 'License plate (Optional)',
                 hintText: 'e.g. 1JJ-8888',
-                filled: true,
-                fillColor: MotoCareColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
               ),
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
-              Text(_error!, style: const TextStyle(color: MotoCareColors.errorText)),
+              Text(_error!,
+                  style: const TextStyle(color: MotoCareColors.errorText)),
             ],
             const SizedBox(height: 28),
             SizedBox(
               width: double.infinity,
-              height: 52,
+              height: 54,
               child: ElevatedButton(
                 onPressed: _saving ? null : _save,
                 style: ElevatedButton.styleFrom(
@@ -225,7 +220,8 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                 child: _saving
                     ? const CircularProgressIndicator(color: Colors.white)
                     : const Text('Save Vehicle  →',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                        style: TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600)),
               ),
             ),
           ],
@@ -240,7 +236,8 @@ class _StepHeader extends StatelessWidget {
   final String title;
   final bool optional;
 
-  const _StepHeader({required this.step, required this.title, this.optional = false});
+  const _StepHeader(
+      {required this.step, required this.title, this.optional = false});
 
   @override
   Widget build(BuildContext context) {
@@ -250,13 +247,21 @@ class _StepHeader extends StatelessWidget {
           radius: 12,
           backgroundColor: MotoCareColors.primary,
           child: Text(step,
-              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold)),
         ),
         const SizedBox(width: 8),
-        Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+        Text(title,
+            style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: MotoCareColors.ink)),
         const Spacer(),
         if (optional)
-          const Text('Optional', style: TextStyle(fontSize: 12, color: MotoCareColors.slate)),
+          const Text('Optional',
+              style: TextStyle(fontSize: 12, color: MotoCareColors.slate)),
       ],
     );
   }
@@ -284,7 +289,7 @@ class _TypeCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 18),
           decoration: BoxDecoration(
-            color: selected ? MotoCareColors.navySoft : MotoCareColors.surface,
+            color: selected ? MotoCareColors.primarySoft : MotoCareColors.surface,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: selected ? MotoCareColors.primary : MotoCareColors.border,
@@ -293,16 +298,20 @@ class _TypeCard extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Icon(icon,
-                  size: 28,
-                  color: selected ? MotoCareColors.primary : MotoCareColors.secondary),
+              Icon(
+                icon,
+                size: 28,
+                color: selected
+                    ? MotoCareColors.primaryHighlight
+                    : MotoCareColors.slate,
+              ),
               const SizedBox(height: 8),
               Text(
                 label,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: selected ? MotoCareColors.primary : MotoCareColors.ink,
+                  color: selected ? MotoCareColors.ink : MotoCareColors.slate,
                 ),
               ),
             ],
