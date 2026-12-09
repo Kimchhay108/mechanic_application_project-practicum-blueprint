@@ -17,6 +17,8 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
   String _search = '';
   bool _showDwellBanner = true;
   bool _showMap = false;
+  double _focusLat = 11.5682710;
+  double _focusLng = 104.8907320;
 
   @override
   Widget build(BuildContext context) {
@@ -150,9 +152,9 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
             if (_showMap) ...[
               const SizedBox(height: 12),
               MotoCareMapView(
-                latitude: 11.5682710,
-                longitude: 104.8907320,
-                height: 210,
+                latitude: _focusLat,
+                longitude: _focusLng,
+                height: 260,
                 garages: garagesAsync.valueOrNull ?? [],
                 showGeofence: false,
               ),
@@ -199,7 +201,14 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
                 }
                 return Column(
                   children: filtered.map((g) {
-                    return Container(
+                    return InkWell(
+                      onTap: () => setState(() {
+                        _showMap = true;
+                        _focusLat = g.latitude;
+                        _focusLng = g.longitude;
+                      }),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
@@ -304,6 +313,7 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
                             ),
                         ],
                       ),
+                    ),
                     );
                   }).toList(),
                 );
