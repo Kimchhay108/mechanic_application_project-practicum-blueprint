@@ -142,8 +142,14 @@ class MotoCareService {
         .toList();
   }
 
-  Future<List<GarageItem>> fetchGarages() async {
-    final res = await client.request('GET', '/garages') as Map<String, dynamic>;
+  Future<List<GarageItem>> fetchGarages({
+    double lat = 11.5682710,
+    double lng = 104.8907320,
+  }) async {
+    final res = await client.request(
+      'GET',
+      '/garages?lat=$lat&lng=$lng',
+    ) as Map<String, dynamic>;
     final list = res['data'] as List<dynamic>;
     return list
         .map((e) => GarageItem.fromJson(e as Map<String, dynamic>))

@@ -3,7 +3,10 @@ import { z } from "zod";
 import { pool, query } from "../db/pool";
 import { requireAuth, AuthenticatedRequest } from "../middleware/auth";
 import { AppError } from "../middleware/errorHandler";
-import { fetchNearbyGoogleGarages } from "../services/googlePlaces";
+import {
+  fetchNearbyGoogleGarages,
+  fetchNearbyOsmGarages,
+} from "../services/googlePlaces";
 
 export const garagesRouter = Router();
 
@@ -198,17 +201,24 @@ garagesRouter.get(
           });
         }
 
-        const googlePlaces = await fetchNearbyGoogleGarages(
+        let externalPlaces = await fetchNearbyGoogleGarages(
           q.lat,
           q.lng,
           q.radius_m ?? 3000
         );
+        if (externalPlaces.length === 0) {
+          externalPlaces = await fetchNearbyOsmGarages(
+            q.lat,
+            q.lng,
+            q.radius_m ?? 3000
+          );
+        }
         const existingNames = new Set(
           items.map((i) => i.name.trim().toLowerCase())
         );
-        for (const gp of googlePlaces) {
-          if (!existingNames.has(gp.name.trim().toLowerCase())) {
-            items.push(gp);
+        for (const place of externalPlaces) {
+          if (!existingNames.has(place.name.trim().toLowerCase())) {
+            items.push(place);
           }
         }
       }
