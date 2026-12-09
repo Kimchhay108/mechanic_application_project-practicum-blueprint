@@ -7,19 +7,6 @@ import '../core/config.dart';
 import '../core/theme.dart';
 import '../models/models.dart';
 
-const String _carvoraDarkMapStyle = '''
-[
-  {"elementType":"geometry","stylers":[{"color":"#14151c"}]},
-  {"elementType":"labels.text.fill","stylers":[{"color":"#8e92a4"}]},
-  {"elementType":"labels.text.stroke","stylers":[{"color":"#0a0b0f"}]},
-  {"featureType":"road","elementType":"geometry","stylers":[{"color":"#1c1e28"}]},
-  {"featureType":"road","elementType":"geometry.stroke","stylers":[{"color":"#2a2d3a"}]},
-  {"featureType":"road.highway","elementType":"geometry","stylers":[{"color":"#262a3a"}]},
-  {"featureType":"water","elementType":"geometry","stylers":[{"color":"#0a0b0f"}]},
-  {"featureType":"poi.park","elementType":"geometry","stylers":[{"color":"#102820"}]}
-]
-''';
-
 class MotoCareMapView extends StatefulWidget {
   final double latitude;
   final double longitude;
@@ -94,7 +81,7 @@ class _MotoCareMapViewState extends State<MotoCareMapView> {
             center: gmaps.LatLng(widget.latitude, widget.longitude),
             radius: 50,
             fillColor: MotoCareColors.primary.withValues(alpha: 0.18),
-            strokeColor: MotoCareColors.primaryHighlight,
+            strokeColor: MotoCareColors.primary,
             strokeWidth: 2,
           ),
       };
@@ -109,11 +96,10 @@ class _MotoCareMapViewState extends State<MotoCareMapView> {
               target: gmaps.LatLng(widget.latitude, widget.longitude),
               zoom: widget.garages.isEmpty ? 16 : 13.5,
             ),
-            style: _carvoraDarkMapStyle,
             markers: markers,
             circles: circles,
             myLocationButtonEnabled: false,
-            zoomControlsEnabled: false,
+            zoomControlsEnabled: true,
             onTap: widget.onTapLocation == null
                 ? null
                 : (pos) => widget.onTapLocation!(pos.latitude, pos.longitude),
@@ -129,18 +115,10 @@ class _MotoCareMapViewState extends State<MotoCareMapView> {
           point: center,
           width: 40,
           height: 40,
-          child: Container(
-            decoration: BoxDecoration(
-              color: MotoCareColors.primary,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: MotoCareColors.primary.withValues(alpha: 0.65),
-                  blurRadius: 14,
-                ),
-              ],
-            ),
-            child: const Icon(Icons.location_on, color: Colors.white, size: 20),
+          child: const Icon(
+            Icons.location_on,
+            color: Color(0xFFEA4335),
+            size: 38,
           ),
         ),
       ...widget.garages.map(
@@ -150,28 +128,12 @@ class _MotoCareMapViewState extends State<MotoCareMapView> {
           height: 38,
           child: GestureDetector(
             onTap: () => setState(() => _selectedGarageName = g.name),
-            child: Container(
-              decoration: BoxDecoration(
-                color: g.isUserPin
-                    ? MotoCareColors.primary
-                    : MotoCareColors.successBar,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 1.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: (g.isUserPin
-                            ? MotoCareColors.primary
-                            : MotoCareColors.successBar)
-                        .withValues(alpha: 0.55),
-                    blurRadius: 10,
-                  ),
-                ],
-              ),
-              child: Icon(
-                g.isUserPin ? Icons.push_pin_rounded : Icons.build_rounded,
-                color: Colors.white,
-                size: 16,
-              ),
+            child: Icon(
+              Icons.location_on,
+              color: g.isUserPin
+                  ? const Color(0xFFEA4335)
+                  : const Color(0xFF1A73E8),
+              size: 36,
             ),
           ),
         ),
@@ -184,7 +146,7 @@ class _MotoCareMapViewState extends State<MotoCareMapView> {
         height: widget.height,
         width: double.infinity,
         decoration: BoxDecoration(
-          color: MotoCareColors.inputBg,
+          color: const Color(0xFFE5E7EB),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: MotoCareColors.border),
         ),
@@ -205,7 +167,7 @@ class _MotoCareMapViewState extends State<MotoCareMapView> {
               children: [
                 TileLayer(
                   urlTemplate:
-                      'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+                      'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
                   userAgentPackageName: 'com.motocare.cambodia',
                 ),
                 if (widget.showGeofence)
@@ -215,8 +177,8 @@ class _MotoCareMapViewState extends State<MotoCareMapView> {
                         point: center,
                         radius: 50,
                         useRadiusInMeter: true,
-                        color: MotoCareColors.primary.withValues(alpha: 0.18),
-                        borderColor: MotoCareColors.primaryHighlight,
+                        color: const Color(0xFF1A73E8).withValues(alpha: 0.16),
+                        borderColor: const Color(0xFF1A73E8),
                         borderStrokeWidth: 2,
                       ),
                     ],
@@ -232,7 +194,7 @@ class _MotoCareMapViewState extends State<MotoCareMapView> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: MotoCareColors.surface.withValues(alpha: 0.92),
+                    color: MotoCareColors.surface.withValues(alpha: 0.94),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: MotoCareColors.border),
                   ),
