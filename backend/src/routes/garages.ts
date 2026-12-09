@@ -3,6 +3,7 @@ import { z } from "zod";
 import { pool, query } from "../db/pool";
 import { requireAuth, AuthenticatedRequest } from "../middleware/auth";
 import { AppError } from "../middleware/errorHandler";
+import { fetchNearbyGoogleGarages } from "../services/googlePlaces";
 
 export const garagesRouter = Router();
 
@@ -145,7 +146,23 @@ garagesRouter.get(
         [userId]
       );
 
-      let items = result.rows.map((r) => ({
+      let items: Array<{
+        id: string;
+        name: string;
+        phone: string | null;
+        address: string | null;
+        latitude: number;
+        longitude: number;
+        is_verified: boolean;
+        is_user_pin: boolean;
+        source?: string;
+        geofence: {
+          id: string | null;
+          radius_meters: number | null;
+          dwell_threshold_seconds: number | null;
+          is_active: boolean | null;
+        } | null;
+      }> = result.rows.map((r) => ({
         id: r.id,
         name: r.name,
         phone: r.phone,
@@ -164,20 +181,36 @@ garagesRouter.get(
           : null,
       }));
 
-      if (q.lat !== undefined && q.lng !== undefined && q.radius_m !== undefined) {
-        const toRad = (deg: number) => (deg * Math.PI) / 180;
-        items = items.filter((item) => {
-          const R = 6371000;
-          const dLat = toRad(item.latitude - q.lat!);
-          const dLon = toRad(item.longitude - q.lng!);
-          const a =
-            Math.sin(dLat / 2) ** 2 +
-            Math.cos(toRad(q.lat!)) *
-              Math.cos(toRad(item.latitude)) *
-              Math.sin(dLon / 2) ** 2;
-          const dist = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-          return dist <= q.radius_m!;
-        });
+      if (q.lat !== undefined && q.lng !== undefined) {
+        if (q.radius_m !== undefined) {
+          const toRad = (deg: number) => (deg * Math.PI) / 180;
+          items = items.filter((item) => {
+            const R = 6371000;
+            const dLat = toRad(item.latitude - q.lat!);
+            const dLon = toRad(item.longitude - q.lng!);
+            const a =
+              Math.sin(dLat / 2) ** 2 +
+              Math.cos(toRad(q.lat!)) *
+                Math.cos(toRad(item.latitude)) *
+                Math.sin(dLon / 2) ** 2;
+            const dist = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return dist <= q.radius_m!;
+          });
+        }
+
+        const googlePlaces = await fetchNearbyGoogleGarages(
+          q.lat,
+          q.lng,
+          q.radius_m ?? 3000
+        );
+        const existingNames = new Set(
+          items.map((i) => i.name.trim().toLowerCase())
+        );
+        for (const gp of googlePlaces) {
+          if (!existingNames.has(gp.name.trim().toLowerCase())) {
+            items.push(gp);
+          }
+        }
       }
 
       res.status(200).json({ data: items });

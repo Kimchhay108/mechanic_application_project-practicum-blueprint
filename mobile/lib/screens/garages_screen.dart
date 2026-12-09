@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme.dart';
 import '../providers/app_providers.dart';
+import '../widgets/motocare_map_view.dart';
 import 'log_service_sheet.dart';
 import 'pin_mechanic_screen.dart';
 
@@ -15,6 +16,7 @@ class GaragesScreen extends ConsumerStatefulWidget {
 class _GaragesScreenState extends ConsumerState<GaragesScreen> {
   String _search = '';
   bool _showDwellBanner = true;
+  bool _showMap = false;
 
   @override
   Widget build(BuildContext context) {
@@ -108,13 +110,53 @@ class _GaragesScreenState extends ConsumerState<GaragesScreen> {
               ),
               const SizedBox(height: 14),
             ],
-            TextField(
-              onChanged: (v) => setState(() => _search = v.toLowerCase()),
-              decoration: const InputDecoration(
-                hintText: 'Search garages',
-                prefixIcon: Icon(Icons.search),
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    onChanged: (v) => setState(() => _search = v.toLowerCase()),
+                    decoration: const InputDecoration(
+                      hintText: 'Search garages',
+                      prefixIcon: Icon(Icons.search),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                InkWell(
+                  onTap: () => setState(() => _showMap = !_showMap),
+                  borderRadius: BorderRadius.circular(14),
+                  child: Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: _showMap
+                          ? MotoCareColors.primarySoft
+                          : MotoCareColors.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: _showMap
+                            ? MotoCareColors.primary
+                            : MotoCareColors.border,
+                      ),
+                    ),
+                    child: Icon(
+                      _showMap ? Icons.list_rounded : Icons.map_outlined,
+                      color: MotoCareColors.primaryHighlight,
+                    ),
+                  ),
+                ),
+              ],
             ),
+            if (_showMap) ...[
+              const SizedBox(height: 12),
+              MotoCareMapView(
+                latitude: 11.5682710,
+                longitude: 104.8907320,
+                height: 210,
+                garages: garagesAsync.valueOrNull ?? [],
+                showGeofence: false,
+              ),
+            ],
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: () => Navigator.push(

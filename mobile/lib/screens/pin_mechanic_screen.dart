@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme.dart';
 import '../providers/app_providers.dart';
+import '../widgets/motocare_map_view.dart';
 
 class PinMechanicScreen extends ConsumerStatefulWidget {
   const PinMechanicScreen({super.key});
@@ -15,6 +16,8 @@ class _PinMechanicScreenState extends ConsumerState<PinMechanicScreen> {
   final _phoneCtrl = TextEditingController(text: '+85512888999');
   final _addrCtrl =
       TextEditingController(text: 'Near RUPP, Russian Federation Blvd');
+  double _latitude = 11.5682710;
+  double _longitude = 104.8907320;
   bool _saving = false;
   String? _error;
 
@@ -42,6 +45,8 @@ class _PinMechanicScreenState extends ConsumerState<PinMechanicScreen> {
                 _phoneCtrl.text.trim().isEmpty ? null : _phoneCtrl.text.trim(),
             address:
                 _addrCtrl.text.trim().isEmpty ? null : _addrCtrl.text.trim(),
+            latitude: _latitude,
+            longitude: _longitude,
           );
       ref.invalidate(garagesProvider);
       if (mounted) Navigator.pop(context, true);
@@ -127,89 +132,15 @@ class _PinMechanicScreenState extends ConsumerState<PinMechanicScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                height: 170,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: MotoCareColors.inputBg,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: MotoCareColors.border),
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    // Subtle dark street grid lines
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: 66,
-                      child: Container(height: 12, color: MotoCareColors.surface),
-                    ),
-                    Positioned(
-                      top: 0,
-                      bottom: 0,
-                      left: 140,
-                      child: Container(width: 12, color: MotoCareColors.surface),
-                    ),
-                    Container(
-                      width: 104,
-                      height: 104,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: MotoCareColors.primary.withValues(alpha: 0.16),
-                        border: Border.all(
-                          color: MotoCareColors.primaryHighlight,
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
-                    Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: MotoCareColors.primary,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: MotoCareColors.primary.withValues(alpha: 0.6),
-                            blurRadius: 14,
-                          ),
-                        ],
-                      ),
-                      child: const Icon(Icons.location_on,
-                          color: Colors.white, size: 18),
-                    ),
-                    Positioned(
-                      right: 12,
-                      bottom: 12,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: MotoCareColors.surface,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: MotoCareColors.border),
-                        ),
-                        child: const Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('50m alert area',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 11,
-                                    color: MotoCareColors.ink)),
-                            Text('Notify after 15 min',
-                                style: TextStyle(
-                                    fontSize: 10, color: MotoCareColors.slate)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            MotoCareMapView(
+              latitude: _latitude,
+              longitude: _longitude,
+              height: 180,
+              showGeofence: true,
+              onTapLocation: (lat, lng) => setState(() {
+                _latitude = lat;
+                _longitude = lng;
+              }),
             ),
             if (_error != null) ...[
               const SizedBox(height: 10),
