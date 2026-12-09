@@ -1,0 +1,29 @@
+MotoCare Cambodia — Phase 5 API Test Verification Report
+Command: cd backend && npm run db:reset && npm run test:api
+Database: PostgreSQL (11 tables migrated & seeded)
+
+> motocare-backend@1.0.0 db:reset
+> tsx src/db/reset.ts
+
+Database reset (drop, migrate, seed) completed.
+
+> motocare-backend@1.0.0 test:api
+> tsx src/tests/api.test.ts
+
+PASS [EP-01] GET /api/v1/health: 200 ok
+PASS [EP-10] POST /api/v1/auth/register: 201 registered +85599388518
+PASS [EP-11] POST /api/v1/auth/login: 200 logged in as Davy
+PASS [EP-02] POST /api/v1/vehicles (vehicle_type fallback, no year): 201 created vehicle with 3 rules
+PASS [EP-03] GET /api/v1/vehicles: 200 returned 2 vehicles
+PASS [EP-04] PATCH /api/v1/vehicles/:id/odometer: 200 updated odometer to 2300 km
+PASS [EP-05] GET /api/v1/vehicles/:id/reminders: 200 returned 3 reminders
+PASS [EP-08] POST /api/v1/garages: 201 pinned garage + geofence
+PASS [EP-09] GET /api/v1/garages: 200 returned 4 garages
+PASS [EP-06] POST /api/v1/vehicles/:id/services: 201 logged service & reset ENGINE_OIL to upcoming
+PASS [EP-07] GET /api/v1/vehicles/:id/services: 200 returned 1 service logs
+PASS [NEG-01] 401 Unauthorized on protected route: 401 UNAUTHORIZED
+PASS [NEG-02] 400 Validation Error on decreasing odometer: 400 VALIDATION_ERROR
+PASS [NEG-03] 403 Forbidden when accessing Sokha's vs Davy's vehicle: 403 FORBIDDEN
+PASS [NEG-04] 409 Conflict on duplicate phone registration: 409 CONFLICT
+
+Summary: 15/15 passed.

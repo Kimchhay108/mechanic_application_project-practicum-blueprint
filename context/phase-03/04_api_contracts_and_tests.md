@@ -33,6 +33,8 @@
 | EP-07 | GET | /api/v1/vehicles/:vehicleId/services | Retrieve paginated service history logs for vehicle | Yes | F-03 |
 | EP-08 | POST | /api/v1/garages | Pin and register a local roadside mechanic or garage (with geofence) | Yes | F-05, F-06 |
 | EP-09 | GET | /api/v1/garages | Get list of pre-seeded and user-pinned garages with geofence coordinates | Yes | F-05, F-06 |
+| EP-10 | POST | /api/v1/auth/register | Register a new rider account and return JWT Bearer token | No | F-01 |
+| EP-11 | POST | /api/v1/auth/login | Authenticate existing rider via phone + password and return JWT token | No | F-01 |
 
 ## 3. Endpoint Contract Cards
 
@@ -358,6 +360,83 @@ Success response (200 OK):
 | 403 FORBIDDEN | n/a |
 | 404 NOT_FOUND | n/a |
 
+---
+
+### EP-10 — POST /api/v1/auth/register
+
+Request body:
+
+```json
+{
+  "phone": "+85512345678",
+  "password": "password123",
+  "full_name": "Davy",
+  "language_preference": "km"
+}
+```
+
+Success response (201 Created):
+
+```json
+{
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIs...",
+    "user": {
+      "id": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      "phone": "+85512345678",
+      "full_name": "Davy",
+      "role": "rider",
+      "language_preference": "km"
+    }
+  }
+}
+```
+
+| Error | When it happens |
+|---|---|
+| 400 VALIDATION_ERROR | `phone` missing/invalid, `password` < 6 chars, or `full_name` blank. |
+| 401 UNAUTHORIZED | n/a |
+| 403 FORBIDDEN | n/a |
+| 404 NOT_FOUND | n/a |
+| 409 CONFLICT | Phone number is already registered. |
+
+---
+
+### EP-11 — POST /api/v1/auth/login
+
+Request body:
+
+```json
+{
+  "phone": "+85512345678",
+  "password": "password123"
+}
+```
+
+Success response (200 OK):
+
+```json
+{
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIs...",
+    "user": {
+      "id": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      "phone": "+85512345678",
+      "full_name": "Davy",
+      "role": "rider",
+      "language_preference": "km"
+    }
+  }
+}
+```
+
+| Error | When it happens |
+|---|---|
+| 400 VALIDATION_ERROR | `phone` or `password` missing. |
+| 401 UNAUTHORIZED | Invalid phone number or password. |
+| 403 FORBIDDEN | n/a |
+| 404 NOT_FOUND | n/a |
+
 ## 4. Test Collection
 
 The API test collection is stored as runnable specification files inside `api-specs/`. Each request checks the HTTP status code and response payload structure.
@@ -373,3 +452,5 @@ The API test collection is stored as runnable specification files inside `api-sp
 | EP-07 | EP-07 List Service Logs | status 200; `data` is array; `data[0].total_cost_cents` is integer |
 | EP-08 | EP-08 Pin Garage | status 201; `data.id` is UUID; `data.name` equals submitted name |
 | EP-09 | EP-09 List Garages | status 200; `data` is array; `data[0].geofence.radius_meters` exists |
+| EP-10 | EP-10 Register | status 201; `data.token` is string; `data.user.phone` matches |
+| EP-11 | EP-11 Login | status 200; `data.token` is string; `data.user.role` equals `"rider"` |

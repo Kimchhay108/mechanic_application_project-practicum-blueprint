@@ -42,6 +42,8 @@ erDiagram
     users {
         uuid id PK
         string phone "UK"
+        string password_hash
+        string role
         string full_name
         string language_preference
         timestamp created_at
@@ -177,6 +179,8 @@ erDiagram
 |---|---|---|---|---|
 | id | uuid | PRIMARY KEY, DEFAULT gen_random_uuid() | No | Unique user identifier |
 | phone | varchar(20) | UNIQUE | No | Cambodian phone number (e.g. +85512888999) |
+| password_hash | varchar(255) | | No | Bcrypt hashed password |
+| role | varchar(20) | DEFAULT 'rider', CHECK in ('rider', 'admin') | No | User role for route authorization |
 | full_name | varchar(100) | | No | User's full name |
 | language_preference | varchar(10) | DEFAULT 'km', CHECK in ('km', 'en') | No | Preferred app language |
 | created_at | timestamp with time zone | DEFAULT now() | No | When user account was created |
