@@ -17,9 +17,9 @@ Update this section whenever you work on a phase. Your advisor reads it to follo
 
 | | |
 |---|---|
-| Now working on | Phase 4 complete (Figma UI/UX specifications and 7 exported screens) |
+| Now working on | Phase 6 complete (Backend Core + Flutter Client & Integration ready for Phase 7 QA) |
 | Blockers | None |
-| Last updated | 2026-12-02 |
+| Last updated | 2026-12-09 |
 
 | Phase | Planned due | Status | Submitted on |
 |---|---|---|---|
@@ -27,8 +27,8 @@ Update this section whenever you work on a phase. Your advisor reads it to follo
 | 2. Scope, Logic & MoSCoW | Week 3 | Submitted | 2026-10-17 |
 | 3. Architecture, ERD & API Planning | Week 4-5 | Submitted | 2026-10-17 |
 | 4. UI/UX & Figma Design | Week 6-7 | Submitted | 2026-12-02 |
-| 5. Backend Core & API Implementation | Week 8-10 | Not started | |
-| 6. Frontend Client & Integration | Week 11-13 | Not started | |
+| 5. Backend Core & API Implementation | Week 8-10 | Submitted | 2026-12-09 |
+| 6. Frontend Client & Integration | Week 11-13 | Submitted | 2026-12-09 |
 | 7. QA, Bug Fixes & Test Report | Week 14 | Not started | |
 | 8. Code Freeze, Final Report & Defense | Week 15-16 | Not started | |
 
