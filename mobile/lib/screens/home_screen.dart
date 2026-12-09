@@ -236,21 +236,44 @@ class HomeScreen extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 18),
-                  Text(
-                    'សួស្តី, ${user?.fullName ?? 'Rider'}',
-                    style: const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      color: MotoCareColors.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    currentVehicle.overdueCount > 0
-                        ? '${currentVehicle.overdueCount} item(s) need your attention today'
-                        : 'All maintenance items are on track',
-                    style: const TextStyle(
-                        fontSize: 13, color: MotoCareColors.slate),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'សួស្តី, ${user?.fullName ?? 'Rider'}',
+                              style: const TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold,
+                                color: MotoCareColors.ink,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              currentVehicle.overdueCount > 0
+                                  ? '${currentVehicle.overdueCount} item(s) need your attention today'
+                                  : 'All maintenance items are on track',
+                              style: const TextStyle(
+                                  fontSize: 13, color: MotoCareColors.slate),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Sign out',
+                        onPressed: () =>
+                            ref.read(authProvider.notifier).logout(),
+                        style: IconButton.styleFrom(
+                          backgroundColor: MotoCareColors.surface,
+                          foregroundColor: MotoCareColors.slate,
+                          side: const BorderSide(color: MotoCareColors.border),
+                        ),
+                        icon: const Icon(Icons.logout_rounded, size: 18),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   // Carvora-inspired 3-column automotive telemetry hero card
