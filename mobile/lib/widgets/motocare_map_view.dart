@@ -13,6 +13,7 @@ class MotoCareMapView extends StatefulWidget {
   final double height;
   final List<GarageItem> garages;
   final bool showGeofence;
+  final bool allowFullScreen;
   final void Function(double lat, double lng)? onTapLocation;
 
   const MotoCareMapView({
@@ -22,6 +23,7 @@ class MotoCareMapView extends StatefulWidget {
     this.height = 240,
     this.garages = const [],
     this.showGeofence = true,
+    this.allowFullScreen = true,
     this.onTapLocation,
   });
 
@@ -49,6 +51,24 @@ class _MotoCareMapViewState extends State<MotoCareMapView> {
         ll.LatLng(widget.latitude, widget.longitude),
         widget.garages.isEmpty ? 16.0 : 14.0,
       );
+    }
+  }
+
+  Future<void> _openFullScreen() async {
+    final result = await Navigator.push<({double lat, double lng})>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FullScreenMapPage(
+          latitude: widget.latitude,
+          longitude: widget.longitude,
+          garages: widget.garages,
+          showGeofence: widget.showGeofence,
+          canPickLocation: widget.onTapLocation != null,
+        ),
+      ),
+    );
+    if (result != null && widget.onTapLocation != null) {
+      widget.onTapLocation!(result.lat, result.lng);
     }
   }
 
@@ -91,18 +111,31 @@ class _MotoCareMapViewState extends State<MotoCareMapView> {
         child: SizedBox(
           height: widget.height,
           width: double.infinity,
-          child: gmaps.GoogleMap(
-            initialCameraPosition: gmaps.CameraPosition(
-              target: gmaps.LatLng(widget.latitude, widget.longitude),
-              zoom: widget.garages.isEmpty ? 16 : 13.5,
-            ),
-            markers: markers,
-            circles: circles,
-            myLocationButtonEnabled: false,
-            zoomControlsEnabled: true,
-            onTap: widget.onTapLocation == null
-                ? null
-                : (pos) => widget.onTapLocation!(pos.latitude, pos.longitude),
+          child: Stack(
+            children: [
+              gmaps.GoogleMap(
+                initialCameraPosition: gmaps.CameraPosition(
+                  target: gmaps.LatLng(widget.latitude, widget.longitude),
+                  zoom: widget.garages.isEmpty ? 16 : 13.5,
+                ),
+                markers: markers,
+                circles: circles,
+                myLocationButtonEnabled: false,
+                zoomControlsEnabled: true,
+                onTap: widget.onTapLocation == null
+                    ? (_) {
+                        if (widget.allowFullScreen) _openFullScreen();
+                      }
+                    : (pos) =>
+                        widget.onTapLocation!(pos.latitude, pos.longitude),
+              ),
+              if (widget.allowFullScreen)
+                Positioned(
+                  right: 12,
+                  top: 12,
+                  child: _FullScreenButton(onTap: _openFullScreen),
+                ),
+            ],
           ),
         ),
       );
@@ -158,7 +191,9 @@ class _MotoCareMapViewState extends State<MotoCareMapView> {
                 initialCenter: center,
                 initialZoom: widget.garages.isEmpty ? 16.0 : 13.5,
                 onTap: widget.onTapLocation == null
-                    ? null
+                    ? (_, __) {
+                        if (widget.allowFullScreen) _openFullScreen();
+                      }
                     : (_, point) => widget.onTapLocation!(
                           double.parse(point.latitude.toStringAsFixed(6)),
                           double.parse(point.longitude.toStringAsFixed(6)),
@@ -186,6 +221,12 @@ class _MotoCareMapViewState extends State<MotoCareMapView> {
                 MarkerLayer(markers: markers),
               ],
             ),
+            if (widget.allowFullScreen)
+              Positioned(
+                right: 12,
+                top: 12,
+                child: _FullScreenButton(onTap: _openFullScreen),
+              ),
             if (_selectedGarageName != null)
               Positioned(
                 left: 12,
@@ -211,39 +252,137 @@ class _MotoCareMapViewState extends State<MotoCareMapView> {
             Positioned(
               right: 12,
               bottom: 12,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: MotoCareColors.surface.withValues(alpha: 0.92),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: MotoCareColors.border),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.showGeofence
-                          ? '50m alert area · Tap map to move'
-                          : '${widget.garages.length} garage pin(s)',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 11,
-                        color: MotoCareColors.ink,
+              child: GestureDetector(
+                onTap: widget.allowFullScreen ? _openFullScreen : null,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: MotoCareColors.surface.withValues(alpha: 0.92),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: MotoCareColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.showGeofence
+                            ? '50m alert area · Tap map to move'
+                            : '${widget.garages.length} garage pin(s) · Tap to expand',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 11,
+                          color: MotoCareColors.ink,
+                        ),
                       ),
-                    ),
-                    Text(
-                      '${widget.latitude.toStringAsFixed(4)}, ${widget.longitude.toStringAsFixed(4)}',
-                      style: const TextStyle(
-                        fontSize: 10,
-                        color: MotoCareColors.slate,
+                      Text(
+                        '${widget.latitude.toStringAsFixed(4)}, ${widget.longitude.toStringAsFixed(4)}',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: MotoCareColors.slate,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FullScreenButton extends StatelessWidget {
+  final VoidCallback onTap;
+  const _FullScreenButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: MotoCareColors.surface.withValues(alpha: 0.92),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: const BorderSide(color: MotoCareColors.border),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: const Padding(
+          padding: EdgeInsets.all(8),
+          child: Icon(
+            Icons.fullscreen_rounded,
+            size: 20,
+            color: MotoCareColors.ink,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class FullScreenMapPage extends StatefulWidget {
+  final double latitude;
+  final double longitude;
+  final List<GarageItem> garages;
+  final bool showGeofence;
+  final bool canPickLocation;
+
+  const FullScreenMapPage({
+    super.key,
+    required this.latitude,
+    required this.longitude,
+    required this.garages,
+    required this.showGeofence,
+    required this.canPickLocation,
+  });
+
+  @override
+  State<FullScreenMapPage> createState() => _FullScreenMapPageState();
+}
+
+class _FullScreenMapPageState extends State<FullScreenMapPage> {
+  late double _lat = widget.latitude;
+  late double _lng = widget.longitude;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          widget.canPickLocation ? 'Pick Mechanic Location' : 'Garages Map',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
+        actions: [
+          if (widget.canPickLocation)
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(context, (lat: _lat, lng: _lng)),
+              child: const Text(
+                'Confirm',
+                style: TextStyle(
+                  color: MotoCareColors.primaryHighlight,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+        ],
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) => MotoCareMapView(
+          latitude: _lat,
+          longitude: _lng,
+          height: constraints.maxHeight,
+          garages: widget.garages,
+          showGeofence: widget.showGeofence,
+          allowFullScreen: false,
+          onTapLocation: widget.canPickLocation
+              ? (lat, lng) => setState(() {
+                    _lat = lat;
+                    _lng = lng;
+                  })
+              : null,
         ),
       ),
     );
